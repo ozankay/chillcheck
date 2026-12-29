@@ -652,15 +652,26 @@ const pinIcon = (label, cls = '', icon = '') => L.divIcon({ className: 'pinwrap'
 const dotIcon = () => L.divIcon({ className: 'pinwrap', html: '<div class="dot"></div>', iconSize: [26, 26], iconAnchor: [13, 13] });
 function lastPos() { try { const v = JSON.parse(LS.get('cb.pos') || 'null'); if (v && isFinite(v[0]) && isFinite(v[1])) return [+v[0], +v[1]]; } catch { } return null; }
 function startView() {
-  try { const v = JSON.parse(LS.get('cb.view.' + cfg.crew) || 'null'); if (v && isFinite(v[0]) && isFinite(v[1]) && isFinite(v[2])) return v; } catch { }
+  try { const v = JSON.parse(LS.get('cb.view.' + cfg.crew) || 'null'); if (v && isFinite(v[0]) && isFinite(v[1]) && v[2] >= 6) return v; } catch { }
   return null;
 }
 function spotBounds() { const pts = Object.values(S.spots).filter(s => s && isFinite(s.la) && isFinite(s.lo)).map(s => [+s.la, +s.lo]); return pts.length ? L.latLngBounds(pts) : null; }
+function openLocHelp(retry) {
+  $('.toast')?.remove();
+  const sh = openSheet({ title: 'Standort freigeben' });
+  sh.body.innerHTML = `<p>Dein Handy lässt diese Seite gerade nicht an den Standort. So schaltest du ihn frei:</p>
+    <h3 class="sec" style="margin-top:22px">iPhone</h3>
+    <ol class="steps"><li>Einstellungen → Datenschutz & Sicherheit → <b>Ortungsdienste</b> einschalten.</li><li>In derselben Liste <b>Safari-Websites</b> antippen (bei Chrome: Chrome) → <b>Beim Verwenden der App</b>, dazu „Genauer Standort“ an.</li><li>Einstellungen → Safari (bei neuerem iOS unter „Apps“) → <b>Standort</b> → „Fragen“ oder „Erlauben“.</li><li>Zurück zur Seite, neu laden und bei der Nachfrage <b>Erlauben</b> tippen.</li></ol>
+    <h3 class="sec">Android</h3>
+    <ol class="steps"><li>Auf das Symbol links neben der Adresse tippen → <b>Berechtigungen</b> → Standort → Zulassen.</li><li>Standort am Handy einschalten und die Seite neu laden.</li></ol>
+    <div class="rowbtns" style="margin-top:24px"><button class="btn primary" id="lh-go">Nochmal versuchen</button><button class="btn ghost" data-close>Später</button></div>`;
+  $('#lh-go', sh.body).onclick = () => { sh.close(); retry?.(); };
+}
 function locate(cb) {
   if (!navigator.geolocation) return toast('Dein Browser gibt keinen Standort her.');
   toast('Suche deinen Standort …');
   navigator.geolocation.getCurrentPosition(p => { $('.toast')?.remove(); cb(p.coords.latitude, p.coords.longitude); },
-    () => toast('Kein Standort. Erlaub den Zugriff im Browser oder setz den Pin von Hand.'), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+    e => e.code === 1 ? openLocHelp(() => locate(cb)) : toast('Standort gerade nicht zu kriegen. Setz den Punkt von Hand auf die Karte.'), { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
 }
 /* Ortssuche über OpenStreetMap-Daten (Photon, bei Ausfall Nominatim) */
 async function geoSearch(q, near, kind) {
@@ -1139,7 +1150,11 @@ function renderMap() {
       const icon = r.n ? pinIcon(num(r.avg), '', r.k === 'markt' ? ic('cart') : '<span class="s"></span>') : pinIcon(r.w ? 'Wunsch' : 'neu', 'todo', r.k === 'markt' ? ic('cart') : r.w ? ic('wish') : '');
       L.marker([+r.s.la, +r.s.lo], { icon, title: r.s.n, zIndexOffset: r.n ? 100 : 0 }).addTo(Mlayer).on('click', e => { L.DomEvent.stop(e); openSpotSheet(r.id); });
     }
-    if (!Mfit && rows.length) { Mfit = true; M.fitBounds(L.latLngBounds(rows.map(r => [+r.s.la, +r.s.lo])).pad(.25), { maxZoom: 15 }); }
+    if (!Mfit && rows.length) {
+      Mfit = true; const bb = L.latLngBounds(rows.map(r => [+r.s.la, +r.s.lo]));
+      if (bb.getNorth() - bb.getSouth() < 2 && bb.getEast() - bb.getWest() < 3) M.fitBounds(bb.pad(.25), { maxZoom: 15 });
+      else { const mid = a => a.sort((x, y) => x - y)[Math.floor(a.length / 2)]; M.setView([mid(rows.map(r => +r.s.la)), mid(rows.map(r => +r.s.lo))], 12); }
+    }
   }
   M.invalidateSize();
   if (ui.mapMode === 'rank') {
@@ -1215,8 +1230,8 @@ function showMe(follow, quiet) {
       if (!(meQuiet && Mmoved)) { Mfit = true; M.setView(ll, Math.max(M.getZoom(), 15)); }          // nicht wegspringen, wenn schon selbst verschoben
     }
   }, err => {
-    if (meFollow && !meQuiet) toast(err.code === 1 ? 'Kein Zugriff auf den Standort. Erlaub ihn im Browser für diese Seite.' : 'Standort gerade nicht zu kriegen. Versuch\u2019s draußen nochmal.');
-    meFollow = false; stopMe();
+    const loud = meFollow && !meQuiet; meFollow = false; stopMe();
+    if (loud) { if (err.code === 1) openLocHelp(() => showMe(true)); else toast('Standort gerade nicht zu kriegen. Versuch\u2019s draußen nochmal.'); }
   }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
 }
 function stopMe() { if (meWatch !== null) { navigator.geolocation.clearWatch(meWatch); meWatch = null; } }
