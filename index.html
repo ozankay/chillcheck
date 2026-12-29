@@ -163,16 +163,15 @@ a.btn{text-decoration:none}
 .seg{display:inline-flex;gap:22px}
 .seg button{min-height:38px;font-size:15px;color:var(--muted);border-bottom:1px solid transparent}
 .seg button.on{color:var(--ink);border-bottom-color:var(--ink)}
-.leaflet-container{font:inherit;background:var(--sunk)}
+.leaflet-container{font:inherit;background:#EDEDEC}
 .leaflet-tile-pane{filter:grayscale(1) contrast(1.04) brightness(1.04)}
-@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.92) contrast(.9)}}
-.leaflet-control-attribution{font-size:10px!important;background:color-mix(in srgb,var(--bg) 78%,transparent)!important;color:var(--muted)!important}
+.leaflet-control-attribution{font-size:10px!important;background:rgba(255,255,255,.78)!important;color:#6A6A68!important}
 .leaflet-control-attribution a{color:inherit!important}
 .pinwrap{display:flex;justify-content:center;align-items:center}
-.pin{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 1px;border-radius:99px;background:var(--ink);color:var(--bg);font:italic 400 18px/1 var(--serif);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.pin{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 1px;border-radius:99px;background:#0F0F0F;color:#FFFFFF;font:italic 400 18px/1 var(--serif);white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.28)}
 .pin .ic{width:13px;height:13px}
-.pin.todo{background:var(--card);color:var(--ink);padding:0 11px;font:500 10px/1 var(--font);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 0 1px var(--ink),0 2px 8px rgba(0,0,0,.18)}
-.dot{width:20px;height:20px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--ink),0 2px 10px rgba(0,0,0,.35)}
+.pin.todo{background:#FFFFFF;color:#0F0F0F;padding:0 11px;font:500 10px/1 var(--font);letter-spacing:.1em;text-transform:uppercase;box-shadow:0 0 0 1px #0F0F0F,0 2px 8px rgba(0,0,0,.18)}
+.dot{width:20px;height:20px;border-radius:50%;background:#0F0F0F;border:4px solid #FFFFFF;box-shadow:0 0 0 1px #0F0F0F,0 2px 10px rgba(0,0,0,.35)}
 .medot{position:relative;width:18px;height:18px;border-radius:50%;background:#2F7BFF;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 2px 8px rgba(0,0,0,.35)}
 .medot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid #2F7BFF;animation:ping 2.2s ease-out infinite}
 @keyframes ping{from{transform:scale(1);opacity:.8}to{transform:scale(2.6);opacity:0}}
@@ -651,6 +650,7 @@ function tiles(map) {
 }
 const pinIcon = (label, cls = '', icon = '') => L.divIcon({ className: 'pinwrap', html: `<div class="pin ${cls}">${icon}${esc(label)}</div>`, iconSize: [84, 30], iconAnchor: [42, 15] });
 const dotIcon = () => L.divIcon({ className: 'pinwrap', html: '<div class="dot"></div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+function lastPos() { try { const v = JSON.parse(LS.get('cb.pos') || 'null'); if (v && isFinite(v[0]) && isFinite(v[1])) return [+v[0], +v[1]]; } catch { } return null; }
 function startView() {
   try { const v = JSON.parse(LS.get('cb.view.' + cfg.crew) || 'null'); if (v && isFinite(v[0]) && isFinite(v[1]) && isFinite(v[2])) return v; } catch { }
   return null;
@@ -714,7 +714,8 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
   setKind(kind);
   const sv = startView(), b = spotBounds();
   const map = L.map($('#pp-map', host), { zoomControl: false });
-  if (start) map.setView([start.la, start.lo], 16); else if (sv) map.setView([sv[0], sv[1]], sv[2]); else if (b) map.fitBounds(b.pad(.3), { maxZoom: 14 }); else map.setView([51.16, 10.45], 5);
+  const here = meMark ? [meMark.getLatLng().lat, meMark.getLatLng().lng] : lastPos();
+  if (start) map.setView([start.la, start.lo], 16); else if (here) map.setView(here, 15); else if (sv) map.setView([sv[0], sv[1]], sv[2]); else if (b) map.fitBounds(b.pad(.3), { maxZoom: 14 }); else map.setView([51.16, 10.45], 5);
   const untile = tiles(map);
   setTimeout(() => { if (!dead) map.invalidateSize(); }, 280);
   for (const [sid, s] of Object.entries(S.spots)) {
@@ -1110,15 +1111,17 @@ function renderFeed() {
   setHTML($('#feed-empty', el), !all.length ? `<div class="empty"><h2>Noch nichts gepostet.</h2><p>Bewerte das erste Treffen oder den ersten Supermarkt: Ort, Sterne, Review, Foto. Alle sehen es sofort und können reagieren und kommentieren.</p><button class="btn primary" data-act="add">${ic('plus')}Ersten Beitrag posten</button></div>`
     : !list.length ? `<div class="empty"><p>Hier gibt\u2019s noch nichts.</p></div>` : '');
 }
-let M = null, Mlayer = null, Msig = '', Mfit = false;
+let M = null, Mlayer = null, Msig = '', Mfit = false, Mmoved = false;
 function renderMap() {
   const el = $('#v-map');
   if (!M) {
     el.innerHTML = `<div id="map"></div><div class="seg" role="group" aria-label="Ansicht"><button data-act="mapmode" data-m="map">Karte</button><button data-act="mapmode" data-m="rank">Rangliste</button></div><button class="icon-btn solid locate" data-act="locate" aria-label="Zu meinem Standort">${ic('loc')}</button><div class="rank" hidden></div>`;
     M = L.map($('#map', el), { zoomControl: false });
-    const sv = startView(); if (sv) { M.setView([sv[0], sv[1]], sv[2]); Mfit = true; } else M.setView([51.16, 10.45], 6);
+    const lp = lastPos(), sv = startView();
+    if (lp) { M.setView(lp, 15); Mfit = true; } else if (sv) { M.setView([sv[0], sv[1]], sv[2]); Mfit = true; } else M.setView([51.16, 10.45], 6);
     tiles(M); Mlayer = L.layerGroup().addTo(M);
-    try { navigator.permissions?.query({ name: 'geolocation' }).then(r => { if (r.state === 'granted' && ui.tab === 'map') showMe(false); }).catch(() => { }); } catch { }
+    Mmoved = false; M.getContainer().addEventListener('pointerdown', () => { Mmoved = true; }, { passive: true });
+    showMe(true, true);          // Karte startet am eigenen Standort (fragt beim ersten Mal nach der Freigabe)
     M.on('moveend', () => { const c = M.getCenter(); LS.set('cb.view.' + cfg.crew, JSON.stringify([+c.lat.toFixed(5), +c.lng.toFixed(5), M.getZoom()])); });
     M.on('click', e => {
       const b = document.createElement('button'); b.className = 'btn primary small'; b.textContent = 'Hier eintragen';
@@ -1191,21 +1194,28 @@ function renderProfile() {
     `<div class="seg line" role="group" aria-label="Bereich"><button class="${tab === 'posts' ? 'on' : ''}" data-act="metab" data-id="posts">Beiträge</button><button class="${tab === 'more' ? 'on' : ''}" data-act="metab" data-id="more">Mehr</button></div>` + body)) hydratePhotos(el);
 }
 /* Eigener Standort auf der Karte: blauer Punkt mit Genauigkeitskreis, läuft nur, solange die Karte offen ist. */
-let meMark = null, meAcc = null, meWatch = null, meFollow = false;
-function showMe(follow) {
+let meMark = null, meAcc = null, meWatch = null, meFollow = false, meQuiet = false;
+function showMe(follow, quiet) {
   if (PREVIEW || !navigator.geolocation || !M) return;
-  if (follow) { meFollow = true; if (meMark) { meFollow = false; M.setView(meMark.getLatLng(), Math.max(M.getZoom(), 15)); } else toast('Suche deinen Standort …'); }
+  if (follow) {
+    meFollow = true; meQuiet = !!quiet;
+    if (meMark) { meFollow = false; M.setView(meMark.getLatLng(), Math.max(M.getZoom(), 15)); } else if (!quiet) toast('Suche deinen Standort …');
+  }
   if (meWatch !== null) return;
   meWatch = navigator.geolocation.watchPosition(p => {
     if (!M) return;
-    const ll = [p.coords.latitude, p.coords.longitude], acc = Math.min(p.coords.accuracy || 30, 2000);
+    const ll = [p.coords.latitude, p.coords.longitude], acc = Math.min(p.coords.accuracy || 30, 2000), lp = lastPos();
+    if (!lp || Math.abs(lp[0] - ll[0]) + Math.abs(lp[1] - ll[1]) > .002) LS.set('cb.pos', JSON.stringify([+ll[0].toFixed(5), +ll[1].toFixed(5)]));      // bleibt nur auf diesem Gerät
     if (!meMark) {
       meAcc = L.circle(ll, { radius: acc, stroke: false, fillColor: '#2F7BFF', fillOpacity: .13, interactive: false }).addTo(M);
       meMark = L.marker(ll, { icon: L.divIcon({ className: 'pinwrap', html: '<div class="medot"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }), interactive: false, keyboard: false, zIndexOffset: 2000 }).addTo(M);
     } else { meMark.setLatLng(ll); meAcc.setLatLng(ll).setRadius(acc); }
-    if (meFollow) { meFollow = false; $('.toast')?.remove(); M.setView(ll, Math.max(M.getZoom(), 15)); }
+    if (meFollow) {
+      meFollow = false; if (!meQuiet) $('.toast')?.remove();
+      if (!(meQuiet && Mmoved)) { Mfit = true; M.setView(ll, Math.max(M.getZoom(), 15)); }          // nicht wegspringen, wenn schon selbst verschoben
+    }
   }, err => {
-    if (meFollow) toast(err.code === 1 ? 'Kein Zugriff auf den Standort. Erlaub ihn im Browser für diese Seite.' : 'Standort gerade nicht zu kriegen. Versuch\u2019s draußen nochmal.');
+    if (meFollow && !meQuiet) toast(err.code === 1 ? 'Kein Zugriff auf den Standort. Erlaub ihn im Browser für diese Seite.' : 'Standort gerade nicht zu kriegen. Versuch\u2019s draußen nochmal.');
     meFollow = false; stopMe();
   }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
 }
