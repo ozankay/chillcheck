@@ -50,14 +50,18 @@ p{margin:0}
 .muted{color:var(--muted)}
 .preview #pp-loc,.preview .locate{display:none!important}
 .vh{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.btn,.pill,.tab.add{transition:transform .12s,opacity .15s}
-.btn:active,.pill:active,.tab.add:active{transform:scale(.97)}
+.btn,.pill{transition:transform .12s,opacity .15s}
+.btn:active,.pill:active{transform:scale(.97)}
 .caps,.lbl,.sec,.crewname,.tag,.stat span,.net{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
 
 #app{position:relative;height:100%;max-width:540px;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 
 /* Kopf */
-.top{display:flex;align-items:baseline;gap:10px;padding:calc(18px + env(safe-area-inset-top)) 22px 10px}
+.top{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) 22px 8px}
+.top .sp{flex:1}
+.addbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);flex:none;transition:transform .12s}
+.addbtn:active{transform:scale(.94)}
+.addbtn .ic{stroke-width:1.8}
 .brand{font:italic 400 33px/1 var(--serif);letter-spacing:-.01em}
 .brand i{font-style:inherit}
 .crewname{margin-left:auto;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:55%}
@@ -74,7 +78,6 @@ p{margin:0}
 .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;color:var(--muted);font-size:10px;letter-spacing:.04em}
 .tab .ic{width:24px;height:24px}
 .tab[aria-current=page]{color:var(--ink)}
-.tab.add{justify-self:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:0}
 .badge{position:absolute;top:3px;left:calc(50% + 7px);min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--ink);color:var(--bg);font:600 10px/16px var(--font);letter-spacing:0;text-align:center}
 
 /* Bausteine */
@@ -161,6 +164,8 @@ a.btn{text-decoration:none}
 .seg button{min-height:38px;font-size:15px;color:var(--muted);border-bottom:1px solid transparent}
 .seg button.on{color:var(--ink);border-bottom-color:var(--ink)}
 .leaflet-container{font:inherit;background:var(--sunk)}
+.leaflet-tile-pane{filter:grayscale(1) contrast(1.04) brightness(1.04)}
+@media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.92) contrast(.9)}}
 .leaflet-control-attribution{font-size:10px!important;background:color-mix(in srgb,var(--bg) 78%,transparent)!important;color:var(--muted)!important}
 .leaflet-control-attribution a{color:inherit!important}
 .pinwrap{display:flex;justify-content:center;align-items:center}
@@ -212,6 +217,11 @@ a.btn{text-decoration:none}
 .seg.line button{margin-bottom:-1px;min-height:42px}
 .seg small{font-size:11px;color:var(--muted);margin-left:2px}
 .intro{margin:16px 0 2px;max-width:38ch}
+.search{display:flex;align-items:center;gap:10px;margin:16px 0 4px;border-bottom:1px solid var(--rule)}
+.search:focus-within{border-bottom-color:var(--ink)}
+.search .ic{width:19px;height:19px;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0!important}
+.count{margin:14px 0 2px}
 .member .cnt{flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap}
 .avpick{display:flex;align-items:center;gap:18px;padding-top:6px}
 .avgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-top:14px}
@@ -257,6 +267,7 @@ input[type=text],input[type=search],input[type=date],input[type=url],input:not([
 textarea{width:100%;background:none;border:1px solid var(--rule);border-radius:4px;padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical;margin-top:4px}
 input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 ::placeholder{color:var(--muted);opacity:.8}
+input[type=search]::-webkit-search-cancel-button{filter:grayscale(1) brightness(.6)}
 .err{color:var(--danger);font-size:14px}
 .starrow{display:flex;align-items:center;gap:16px;padding-top:4px}
 .starin{display:inline-flex;gap:7px;font-size:36px;touch-action:pan-y;cursor:pointer}
@@ -367,6 +378,7 @@ const PATHS = {
   edit: '<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/>',
   check: '<path d="M4.500 12.500l5 5 10-11"/>',
   send: '<path d="M4 12 20 4l-5 16-3.500-6.500z"/>',
+  search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
   cart: '<path d="M3 4.500h2.500l2.200 10.500h10.300l2-7.500H6.600"/><circle cx="9.500" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/>',
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.500 14.200c.9 1.300 2.100 1.900 3.500 1.900s2.600-.6 3.500-1.900"/><path d="M9 9.800v.4M15 9.800v.4"/>'
 };
@@ -378,7 +390,7 @@ const KEYS = ['people', 'spots', 'logs', 'cm', 'rx', 'wishes'];
 function norm() { if (!S || typeof S !== 'object') S = {}; for (const k of KEYS) if (!S[k] || typeof S[k] !== 'object') S[k] = {}; }
 norm();
 const cfg = { db: '', local: false, crew: '', me: '' };
-const ui = { tab: 'feed', feedKind: '', mapMode: 'map', rankKind: 'chill', wishTab: 'mine', meTab: 'posts', rxOpen: '' };
+const ui = { tab: 'feed', feedKind: '', mapMode: 'map', rankKind: 'chill', wishTab: 'mine', meTab: 'posts', peopleQ: '', rxOpen: '' };
 let be = null, net = 'wait';
 const sheets = [];
 
@@ -634,20 +646,8 @@ function tiles(map) {
     new G({ attribution: 'Vorschau-Karte ohne Straßen', maxZoom: 20 }).addTo(map);
     return () => { };
   }
-  const dark = matchMedia('(prefers-color-scheme: dark)');
-  let layer, fails = 0, osm = false;
-  const set = () => {
-    if (layer) map.removeLayer(layer);
-    layer = osm
-      ? L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTR })
-      : L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark.matches ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`, { maxZoom: 20, subdomains: 'abcd', attribution: OSM_ATTR + ' &copy; <a href="https://carto.com/attributions">CARTO</a>' });
-    layer.on('tileerror', () => { if (!osm && ++fails >= 6) { osm = true; set(); } });
-    layer.addTo(map);
-  };
-  set();
-  const h = () => { if (!osm) set(); };
-  dark.addEventListener('change', h);
-  return () => dark.removeEventListener('change', h);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM_ATTR }).addTo(map);
+  return () => { };
 }
 const pinIcon = (label, cls = '', icon = '') => L.divIcon({ className: 'pinwrap', html: `<div class="pin ${cls}">${icon}${esc(label)}</div>`, iconSize: [84, 30], iconAnchor: [42, 15] });
 const dotIcon = () => L.divIcon({ className: 'pinwrap', html: '<div class="dot"></div>', iconSize: [26, 26], iconAnchor: [13, 13] });
@@ -1083,7 +1083,7 @@ function openProfileSheet(uid) {
 /* ---------- Ansichten ---------- */
 function renderTop() {
   const t = $('.top'); if (!t) return;
-  setHTML(t, `<span class="brand">Chillcheck</span>${cfg.local ? `<span class="net" style="color:var(--muted)">${PREVIEW ? 'Vorschau' : 'Demo'}</span>` : net === 'off' ? '<span class="net">offline</span>' : net === 'denied' ? '<span class="net">kein Zugriff</span>' : ''}`);
+  setHTML(t, `<span class="brand">Chillcheck</span><span class="sp"></span>${cfg.local ? `<span class="net" style="color:var(--muted)">${PREVIEW ? 'Vorschau' : 'Demo'}</span>` : net === 'off' ? '<span class="net">offline</span>' : net === 'denied' ? '<span class="net">kein Zugriff</span>' : ''}<button class="addbtn" data-act="add" aria-label="Neuer Beitrag">${ic('plus')}</button>`);
 }
 function renderFeed() {
   const el = $('#v-feed');
@@ -1160,13 +1160,25 @@ function renderWish() {
       : `<p class="muted intro">Sag, dass du dabei bist. Vorschlagen kannst du im jeweiligen Profil.</p>
         ${others.length ? others.map(([id, w]) => wishHTML(id, w, true)).join('') : '<div class="empty" style="padding-top:16px"><p>Die anderen haben gerade nichts offen.</p></div>'}`}`);
 }
+const personRow = u => { const n = personStats(u).n, p = P(u); return `<button class="member" data-act="who" data-id="${esc(u)}">${avatar(u, 46)}<span style="flex:1;min-width:0"><b>${esc(p.n)}</b>${p.bio ? `<span class="sub">${esc(p.bio)}</span>` : ''}</span><span class="cnt">${n === 1 ? '1 Beitrag' : n + ' Beiträge'}</span></button>`; };
+function renderPeople() {
+  const el = $('#v-people');
+  if (!el.__built) {
+    el.innerHTML = `<div class="wishhead"><h2>Leute</h2></div><div class="search">${ic('search')}<input id="pq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Name suchen" aria-label="Leute suchen"></div><div id="plist"></div>`;
+    el.__built = true; $('#pq', el).value = ui.peopleQ;
+    $('#pq', el).addEventListener('input', e => { ui.peopleQ = e.target.value; renderPeople(); });
+  }
+  const q = ui.peopleQ.trim().toLowerCase();
+  const all = Object.keys(S.people).filter(u => okId(u) && u !== cfg.me).sort((a, b) => P(a).n.localeCompare(P(b).n));
+  const list = q ? all.filter(u => (P(u).n + ' ' + P(u).bio).toLowerCase().includes(q)) : all;
+  setHTML($('#plist', el), list.length ? `<p class="sub count">${list.length === 1 ? '1 Profil' : list.length + ' Profile'}</p>` + list.map(personRow).join('')
+    : all.length ? `<div class="empty"><p>Niemand gefunden für „${esc(ui.peopleQ.trim())}“.</p></div>`
+    : `<div class="empty"><p>Noch niemand außer dir. Schick den Link rum, dann tauchen hier alle auf.</p><button class="btn ghost small" data-act="sharetab">Zum Link</button></div>`);
+}
 function renderProfile() {
-  const el = $('#v-profil'), tab = ui.meTab;
-  const people = Object.keys(S.people).filter(u => okId(u) && u !== cfg.me).sort((a, b) => P(a).n.localeCompare(P(b).n));
+  const el = $('#v-profil'), tab = ui.meTab === 'more' ? 'more' : 'posts';
   let body;
-  if (tab === 'people') body = people.length ? people.map(u => { const n = personStats(u).n; return `<button class="member" data-act="who" data-id="${esc(u)}">${avatar(u, 46)}<span style="flex:1;min-width:0"><b>${esc(P(u).n)}</b>${P(u).bio ? `<span class="sub">${esc(P(u).bio)}</span>` : ''}</span><span class="cnt">${n === 1 ? '1 Beitrag' : n + ' Beiträge'}</span></button>`; }).join('')
-    : `<div class="empty"><p>Noch niemand außer dir. Den Link zum Teilen findest du unter „Mehr“.</p></div>`;
-  else if (tab === 'more') body = `<h3 class="sec">App teilen</h3>
+  if (tab === 'more') body = `<h3 class="sec">App teilen</h3>
     ${PREVIEW ? `<div class="box"><p>Das hier ist die Vorschau: Alles bleibt nur auf diesem Gerät. In der Online-Version steht hier der Link, mit dem jeder sofort dabei ist.</p></div>`
       : cfg.local ? `<div class="box"><p>Du bist im Demo-Modus. Alles bleibt nur auf diesem Gerät. Damit alle vernetzt sind, brauchst du die Firebase-Datenbank.</p><div class="rowbtns"><button class="btn primary small" data-act="setupfb">Firebase einrichten</button></div><p class="hint">Demo-Beiträge ziehen nicht mit um.</p></div>`
       : `<div class="box"><p>Wer diesen Link öffnet, legt ein Profil an und ist sofort mit allen vernetzt.</p><div class="code">${esc(inviteLink())}</div><div class="rowbtns"><button class="btn primary small" data-act="copyinvite">Link kopieren</button>${navigator.share ? '<button class="btn ghost small" data-act="shareinvite">Teilen</button>' : ''}</div></div>`}
@@ -1176,7 +1188,7 @@ function renderProfile() {
     <p class="hint" style="margin-top:16px">${cfg.local ? 'Speicherort: nur dieses Gerät.' : 'Speicherort: ' + esc(cfg.db.replace(/^https?:\/\//, ''))}${PREVIEW ? '' : ' · Karte: OpenStreetMap'}</p>`;
   else { const posts = logsArr().filter(([, l]) => l.by === cfg.me); body = posts.length ? posts.map(([id, l]) => `<article class="post">${postBody(id, l)}</article>`).join('') : `<div class="empty"><p>Du hast noch nichts gepostet.</p><button class="btn primary" data-act="add">${ic('plus')}Ersten Beitrag posten</button></div>`; }
   if (setHTML(el, profileHead(cfg.me, true) +
-    `<div class="seg line" role="group" aria-label="Bereich"><button class="${tab === 'posts' ? 'on' : ''}" data-act="metab" data-id="posts">Beiträge</button><button class="${tab === 'people' ? 'on' : ''}" data-act="metab" data-id="people">Leute${people.length ? ` <small>${people.length}</small>` : ''}</button><button class="${tab === 'more' ? 'on' : ''}" data-act="metab" data-id="more">Mehr</button></div>` + body)) hydratePhotos(el);
+    `<div class="seg line" role="group" aria-label="Bereich"><button class="${tab === 'posts' ? 'on' : ''}" data-act="metab" data-id="posts">Beiträge</button><button class="${tab === 'more' ? 'on' : ''}" data-act="metab" data-id="more">Mehr</button></div>` + body)) hydratePhotos(el);
 }
 /* Eigener Standort auf der Karte: blauer Punkt mit Genauigkeitskreis, läuft nur, solange die Karte offen ist. */
 let meMark = null, meAcc = null, meWatch = null, meFollow = false;
@@ -1198,7 +1210,7 @@ function showMe(follow) {
   }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
 }
 function stopMe() { if (meWatch !== null) { navigator.geolocation.clearWatch(meWatch); meWatch = null; } }
-const RENDER = { feed: renderFeed, map: renderMap, wish: renderWish, profil: renderProfile };
+const RENDER = { feed: renderFeed, map: renderMap, people: renderPeople, wish: renderWish, profil: renderProfile };
 let dirty = false;
 function changed() { if (dirty) return; dirty = true; requestAnimationFrame(() => { dirty = false; renderAll(); }); }
 function renderAll() {
@@ -1220,13 +1232,14 @@ function shell() {
     <main class="views">
       <section class="view" id="v-feed" aria-label="Feed"></section>
       <section class="view nopad mapview" id="v-map" aria-label="Karte" hidden></section>
+      <section class="view" id="v-people" aria-label="Leute" hidden></section>
       <section class="view" id="v-wish" aria-label="Chill-Wishlist" hidden></section>
       <section class="view" id="v-profil" aria-label="Mein Profil" hidden></section>
     </main>
     <nav class="tabs" aria-label="Bereiche">
       <button class="tab" data-act="tab" data-tab="feed">${ic('feed')}Feed</button>
       <button class="tab" data-act="tab" data-tab="map">${ic('map')}Karte</button>
-      <button class="tab add" data-act="add" aria-label="Neuer Beitrag">${ic('plus')}</button>
+      <button class="tab" data-act="tab" data-tab="people">${ic('search')}Leute</button>
       <button class="tab" data-act="tab" data-tab="wish">${ic('wish')}Wishlist<span class="badge" id="wish-badge" hidden></span></button>
       <button class="tab" data-act="tab" data-tab="profil">${ic('user')}Profil</button>
     </nav>`;
@@ -1243,6 +1256,7 @@ const ACT = {
   who: b => { const id = b.dataset.id; if (id === cfg.me) { for (const s of sheets.slice()) s.close(); ui.meTab = 'posts'; switchTab('profil'); $('#v-profil').scrollTop = 0; } else openProfileSheet(id); },
   feedall: () => { ui.feedKind = ''; renderAll(); },
   metab: b => { ui.meTab = b.dataset.id; renderAll(); },
+  sharetab: () => { ui.meTab = 'more'; switchTab('profil'); },
   wishtab: b => { ui.wishTab = b.dataset.id; renderAll(); },
   feedkind: b => { ui.feedKind = ui.feedKind === b.dataset.id ? '' : b.dataset.id; renderAll(); },
   rxopen: b => { ui.rxOpen = ui.rxOpen === b.dataset.id ? '' : b.dataset.id; renderAll(); },
