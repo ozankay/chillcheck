@@ -143,6 +143,23 @@ a.btn{text-decoration:none}
 .ph{display:block;width:100%;margin-top:16px;border-radius:3px;overflow:hidden;background:var(--fill) center/cover no-repeat;aspect-ratio:var(--ar,1.33)}
 .ph img{display:block;width:100%;height:100%;object-fit:cover}
 .ph img:not([src]){visibility:hidden}
+.music{position:relative;display:flex;align-items:center;gap:11px;margin-top:14px;padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.m-play{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);color:var(--ink);flex:none}
+.m-play .ic{width:16px;height:16px}
+.m-play .ic:last-child,.music.playing .m-play .ic:first-child{display:none}
+.music.playing .m-play .ic:last-child{display:block}
+.music.playing .m-play{background:var(--yellow);border-color:var(--yellow);color:#0F0F0F}
+.m-art{width:36px;height:36px;border-radius:2px;object-fit:cover;background:var(--fill);flex:none;display:grid;place-items:center;color:var(--muted)}
+.m-art .ic{width:16px;height:16px}
+.m-main{flex:1;min-width:0;display:grid;gap:1px;text-align:left}
+.m-n,.m-a{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.m-n{font-size:14.5px;font-weight:500;color:var(--ink)}
+.m-a{font-size:13px;color:var(--muted)}
+.m-link{flex:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;padding:8px 0}
+.m-bar{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
+.m-bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .25s linear}
+#lf-mres .music:first-child{margin-top:6px}
+#lf-mres .music{margin-top:0;border-top:0}
 .review{margin-top:14px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;max-width:62ch}
 .acts{display:flex;align-items:center;gap:16px;margin-top:12px;color:var(--muted)}
 .acts .icon-btn{width:34px;height:34px;margin:0 -6px}
@@ -400,6 +417,9 @@ const PATHS = {
   send: '<path d="M4 12 20 4l-5 16-3.500-6.500z"/>',
   search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
   cart: '<path d="M3 4.500h2.500l2.200 10.500h10.300l2-7.500H6.600"/><circle cx="9.500" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/>',
+  note: '<path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>',
+  play: '<path d="M9 6.500v11l9-5.500z"/>',
+  pause: '<path d="M9 6.500v11M15 6.500v11"/>',
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.500 14.200c.9 1.300 2.100 1.900 3.500 1.900s2.600-.6 3.500-1.900"/><path d="M9 9.800v.4M15 9.800v.4"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[n]}</svg>`;
@@ -612,7 +632,7 @@ function postBody(id, l, compact) {
   const rx = S.rx[id] && typeof S.rx[id] === 'object' ? S.rx[id] : {};
   const counts = {}; for (const u in rx) { const e = rxE(rx[u]); if (RX.includes(e)) counts[e] = (counts[e] || 0) + 1; }
   const mine = rxE(rx[cfg.me]), cms = cmList(id), open = ui.rxOpen === id;
-  let photo = '';
+  let photo = ''; const song = songClean(l.m);
   if (l.p) {
     const k2 = pKey(id, l.p), have = photoMem.get(k2), ar = Math.max(.75, Math.min(1.91, +l.ar || 1.33));
     photo = `<button class="ph" data-act="photo" data-id="${esc(id)}" data-lid="${esc(id)}" data-p="${esc(l.p)}" ${have ? 'data-ok="1"' : ''} style="--ar:${ar};${okImg(l.tn) ? `background-image:url(${l.tn})` : ''}" aria-label="Foto groß ansehen"><img alt="Foto zum Beitrag"${have ? ` src="${have}"` : ''}></button>`;
@@ -621,6 +641,7 @@ function postBody(id, l, compact) {
     ${l.h ? `<h3 class="title${compact ? ' small' : ''}">${esc(l.h)}</h3>${compact ? '' : `<button class="where spotlink" data-act="spot" data-id="${esc(l.s)}">${ic(KINDS[k].ic)}${esc(sp?.n || 'Gelöschter Ort')}</button>`}`
       : compact ? '' : `<button class="title spotlink" data-act="spot" data-id="${esc(l.s)}">${esc(sp?.n || 'Gelöschter Ort')}</button>`}
     <div class="rate">${stars(st)}<span class="numeral">${num(st)}</span>${compact ? '' : kindTag(k)}</div>
+    ${song ? musicRow('log:' + id, song) : ''}
     ${photo}
     ${l.r ? `<p class="review">${esc(l.r)}</p>` : ''}
     <div class="acts">
@@ -632,6 +653,102 @@ function postBody(id, l, compact) {
     ${open ? `<div class="rxpick" role="group" aria-label="Reaktion wählen">${RX.map(e => `<button class="rx${mine === e ? ' mine' : ''}" data-act="react" data-id="${esc(id)}" data-e="${e}" aria-label="Mit ${e} reagieren">${e}</button>`).join('')}</div>` : ''}
     ${compact || !cms.length ? '' : `<div class="cms">${cms.length > 2 ? `<button class="more" data-act="comments" data-id="${esc(id)}">Alle ${cms.length} Kommentare ansehen</button>` : ''}${cms.slice(-2).map(([, c]) => `<p class="cmline"><b>${esc(P(c.by).n)}</b> ${esc(c.x)}</p>`).join('')}</div>`}`;
 }
+/* ---------- Musik am Beitrag ----------
+   Gespeichert wird nur ein Verweis (Titel, Artist, Adresse des 30-Sekunden-Ausschnitts bei Apple), keine Audiodatei. */
+const M_URL = /^https:\/\/[a-z0-9.-]+\.(?:apple\.com|mzstatic\.com)\//i;
+function songClean(m) {                       // nur was sicher ist, kommt durch: Die Datenbank ist offen
+  if (!m || typeof m !== 'object' || typeof m.n !== 'string' || !m.n || typeof m.u !== 'string') return null;
+  if (!/^demo:\d$/.test(m.u) && !M_URL.test(m.u)) return null;
+  const o = { n: m.n.slice(0, 120), a: String(m.a || '').slice(0, 120), u: m.u.slice(0, 500) };
+  if (typeof m.c === 'string' && M_URL.test(m.c)) o.c = m.c.slice(0, 500);
+  if (typeof m.l === 'string' && M_URL.test(m.l)) o.l = m.l.slice(0, 500);
+  if (/^\d{1,15}$/.test(String(m.i ?? ''))) o.i = +m.i;
+  return o;
+}
+const songOf = x => x && x.previewUrl ? songClean({ n: x.trackName, a: x.artistName, u: String(x.previewUrl).replace(/^http:/, 'https:'), c: String(x.artworkUrl100 || x.artworkUrl60 || '').replace(/^http:/, 'https:'), l: String(x.trackViewUrl || '').replace(/^http:/, 'https:'), i: x.trackId }) : null;
+const DEMO_SONGS = [['Dürüm im Regen', 'Die Beispiele'], ['Nachtbus', 'Vorschau-Band'], ['Pfandflasche', 'MC Muster'], ['Loch 7', 'Die Minigolfer'], ['Späti Blues', 'Kiosk Kollektiv']].map(([n, a], i) => ({ n, a, u: 'demo:' + i }));
+/* Songsuche bei Apple: erst normal, sonst als Skript mit Rückruf (so sieht Apple es für Webseiten vor) */
+function itunes(path) {
+  const url = 'https://itunes.apple.com/' + path;
+  return fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => new Promise((res, rej) => {
+    const cb = 'cbSong' + rid(8), sc = document.createElement('script');
+    const done = (f, v) => { clearTimeout(tm); delete window[cb]; sc.remove(); f(v); };
+    const tm = setTimeout(() => done(rej, 0), 8000);
+    window[cb] = d => done(res, d); sc.onerror = () => done(rej, 0);
+    sc.src = url + '&callback=' + cb; document.head.appendChild(sc);
+  }));
+}
+async function songSearch(q) {
+  if (PREVIEW) { const hit = DEMO_SONGS.filter(x => (x.n + ' ' + x.a).toLowerCase().includes(q.toLowerCase())); return hit.length ? hit : DEMO_SONGS; }
+  const d = await itunes(`search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=8&country=DE`);
+  return (Array.isArray(d?.results) ? d.results : []).map(songOf).filter(Boolean);
+}
+const mReg = new Map(), player = { key: '', audio: null, ctx: null, tm: 0, p: 0, failing: false };
+function musicRow(key, m, pick) {
+  mReg.set(key, { ...m });
+  const main = `<span class="m-n">${esc(m.n)}</span><span class="m-a">${esc(m.a)}</span>`;
+  return `<div class="music" data-mk="${esc(key)}">
+    <button type="button" class="m-play" data-act="music" data-mk="${esc(key)}" aria-pressed="false" aria-label="${esc(m.n)} anhören oder stoppen">${ic('play')}${ic('pause')}</button>
+    ${m.c ? `<img class="m-art" src="${esc(m.c)}" alt="" loading="lazy">` : `<span class="m-art">${ic('note')}</span>`}
+    ${pick != null ? `<button type="button" class="m-main" data-pick="${pick}" aria-label="${esc(m.n)} von ${esc(m.a)} nehmen">${main}</button>` : `<span class="m-main">${main}</span>`}
+    ${pick == null && m.l ? `<a class="m-link" href="${esc(m.l)}" target="_blank" rel="noopener" aria-label="Ganzen Song bei Apple Music öffnen">Apple Music</a>` : ''}
+    <span class="m-bar"><i></i></span></div>`;
+}
+function musicPaint() {
+  for (const el of document.querySelectorAll('.music')) {
+    const on = !!player.key && el.dataset.mk === player.key;
+    el.classList.toggle('playing', on); el.querySelector('.m-play')?.setAttribute('aria-pressed', on);
+    const bar = el.querySelector('.m-bar i'); if (bar) bar.style.width = on ? Math.min(100, player.p * 100) + '%' : '0';
+  }
+}
+function musicStop() {
+  if (player.audio) player.audio.pause();
+  if (player.ctx) { player.ctx.close().catch(() => { }); player.ctx = null; }
+  clearInterval(player.tm); player.key = ''; player.p = 0; player.failing = false; musicPaint();
+}
+/* Vorschau: kein Netz, also ein kurzer erzeugter Beispiel-Ton statt eines echten Songs */
+function demoTune(n) {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+  const ctx = new AC(), out = ctx.createGain(), step = .24, len = 12, t0 = ctx.currentTime + .05;
+  const scale = [[0, 4, 7, 11], [0, 3, 7, 10], [0, 5, 7, 12], [0, 2, 7, 9], [0, 3, 5, 10]][n % 5], base = [220, 196, 247, 175, 208][n % 5];
+  out.gain.value = .14; out.connect(ctx.destination);
+  for (let i = 0; i < len / step; i++) {
+    const o = ctx.createOscillator(), e = ctx.createGain(), t = t0 + i * step;
+    o.type = 'triangle'; o.frequency.value = base * 2 ** (scale[(i * 3 + (i >> 3)) % 4] / 12) * (i % 8 ? 1 : .5);
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + .02); e.gain.exponentialRampToValueAtTime(.001, t + step * 1.9);
+    o.connect(e); e.connect(out); o.start(t); o.stop(t + step * 2);
+  }
+  player.ctx = ctx;
+  player.tm = setInterval(() => { player.p = (ctx.currentTime - t0) / len; if (player.p >= 1) musicStop(); else musicPaint(); }, 200);
+  return true;
+}
+async function musicFail(key) {
+  if (player.key !== key || player.failing) return;
+  player.failing = true;
+  const m = mReg.get(key);
+  if (m?.i) {                                   // Adresse des Ausschnitts kann sich ändern: einmal frisch nachschlagen
+    try {
+      const d = await itunes(`lookup?id=${m.i}&country=DE`), u = songOf(d?.results?.[0])?.u;
+      if (u && u !== m.u && player.key === key) { m.u = u; player.audio.src = u; await player.audio.play(); player.failing = false; return; }
+    } catch { }
+  }
+  if (player.key === key) { musicStop(); toast('Der Song lässt sich gerade nicht abspielen.'); }
+}
+function musicToggle(key) {
+  const m = mReg.get(key); if (!m) return;
+  if (player.key === key) return musicStop();
+  musicStop(); player.key = key; musicPaint();
+  if (m.u.startsWith('demo:')) { if (!demoTune(+m.u.slice(5))) { musicStop(); toast('Dein Browser spielt hier keinen Ton ab.'); } return; }
+  if (!player.audio) {
+    const a = player.audio = new Audio(); a.preload = 'none';
+    a.addEventListener('timeupdate', () => { if (!player.key) return; player.p = a.currentTime / (isFinite(a.duration) && a.duration ? a.duration : 30); musicPaint(); });
+    a.addEventListener('ended', musicStop);
+    a.addEventListener('error', () => { if (player.key) musicFail(player.key); });
+  }
+  player.audio.src = m.u;
+  player.audio.play().catch(e => { if (e?.name !== 'AbortError') musicFail(key); });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && player.key) musicStop(); });
 function setHTML(el, html) { if (!el || el.__h === html) return false; el.__h = html; el.innerHTML = html; return true; }
 let toastT = 0;
 function toast(msg) {
@@ -883,6 +1000,7 @@ function openLogForm(o = {}) {
     <div class="field"><label class="lbl" for="lf-date">Wann war das?</label><input type="date" id="lf-date" max="${today()}" value="${esc(edit?.d || today())}"><p class="hint">Auch Sachen von früher kannst du nachtragen.</p></div>
     <div class="field"><label class="lbl" for="lf-rev">Review</label><textarea id="lf-rev" rows="4" maxlength="1500">${esc(edit?.r || '')}</textarea></div>
     <div class="field"><span class="lbl">Foto</span><div class="photoin" id="lf-photo"></div><input class="vh" type="file" id="lf-file" accept="image/*" tabindex="-1"></div>
+    <div class="field"><span class="lbl">Musik</span><div id="lf-music"></div></div>
     ${others.length ? `<div class="field" id="lf-withf"><span class="lbl">Wer war dabei?</span><div class="chips wrap" id="lf-with">${others.map(u => `<button type="button" class="chip" data-u="${esc(u)}" aria-pressed="${!!edit?.w?.[u]}">${avatar(u, 26)}${esc(P(u).n)}</button>`).join('')}</div></div>` : ''}
     <p class="err" id="lf-err" role="alert" hidden></p>
     <button class="btn primary block" type="submit" id="lf-go">${goLabel}</button>
@@ -898,7 +1016,35 @@ function openLogForm(o = {}) {
   const pp = fixed ? null : placePicker($('#lf-pp', form), { start: o.start, kind, onKind: applyKind });
   applyKind(kind);
   const si = starInput($('#lf-stars', form), edit ? stOf(edit) : 0);
-  sh.onClose = () => pp?.destroy();
+  sh.onClose = () => { pp?.destroy(); clearTimeout(mTimer); if (/^(sel|s:)/.test(player.key)) musicStop(); };
+  /* Musik: Song suchen, anhören, anhängen */
+  let music = songClean(edit?.m), mOpen = false, mRes = [], mTimer = 0, mSeq = 0;
+  const mv = $('#lf-music', form);
+  const drawRes = state => {
+    const box = $('#lf-mres', form); if (!box) return;
+    if (/^s:/.test(player.key)) musicStop();
+    box.innerHTML = state === 'load' ? '<p class="hint">Sucht …</p>' : state === 'err' ? '<p class="hint">Die Songsuche ist gerade nicht erreichbar. Versuch es gleich nochmal.</p>' : state === 'none' ? '<p class="hint">Nichts gefunden. Probier Titel und Artist.</p>'
+      : mRes.map((m, i) => musicRow('s:' + i, m, i)).join('') + (mRes.length ? `<p class="hint">${PREVIEW ? 'In der Vorschau gibt es nur Beispiel-Töne. In der echten App suchst du hier echte Songs.' : 'Links anhören, auf den Namen tippen zum Nehmen.'}</p>` : '');
+    musicPaint();
+  };
+  const drawMusic = () => {
+    if (/^(sel|s:)/.test(player.key)) musicStop();
+    mv.innerHTML = music ? musicRow('sel', music) + `<div class="photoin"><button type="button" class="btn ghost small" id="lf-mchange">Anderer Song</button><button type="button" class="btn ghost small danger" id="lf-nomusic">Entfernen</button></div>`
+      : mOpen ? `<input type="search" id="lf-mq" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Song oder Artist suchen" aria-label="Song oder Artist suchen"><div id="lf-mres" aria-live="polite"></div>`
+      : `<div class="photoin"><button type="button" class="btn ghost small" id="lf-addmusic">${ic('note')}Song hinzufügen</button></div><p class="hint">Ein Ausschnitt von 30 Sekunden, den alle im Feed antippen können.</p>`;
+    if (!music && mOpen) { mRes = PREVIEW ? DEMO_SONGS : []; drawRes(''); $('#lf-mq', form).focus({ preventScroll: true }); }
+    musicPaint();
+  };
+  const runSearch = q => {
+    clearTimeout(mTimer); const seq = ++mSeq;
+    if (q.length < 2) { mRes = PREVIEW ? DEMO_SONGS : []; return drawRes(''); }
+    mTimer = setTimeout(async () => {
+      drawRes('load');
+      try { const r = await songSearch(q); if (seq !== mSeq) return; mRes = r; drawRes(r.length ? '' : 'none'); } catch { if (seq === mSeq) drawRes('err'); }
+    }, 450);
+  };
+  drawMusic();
+  form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lf-mq') { e.preventDefault(); e.target.blur(); } });
   const fail = m => { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); };
   const idle = () => { busy = false; go.disabled = false; go.textContent = goLabel; };
   const drawPhoto = async () => {
@@ -929,6 +1075,7 @@ function openLogForm(o = {}) {
     const log = { s: sid, by: cfg.me, d, st, t: edit?.t || Date.now() };
     const h = $('#lf-title', form).value.trim(); if (h) log.h = h.slice(0, 50);
     const r = $('#lf-rev', form).value.trim(); if (r) log.r = r.slice(0, 1500);
+    if (music) log.m = music;
     if (kind !== 'markt') { const w = {}; form.querySelectorAll('[data-u][aria-pressed=true]').forEach(b => { w[b.dataset.u] = true; }); if (Object.keys(w).length) log.w = w; }
     try {
       if (photo.state === 'new') { await be.putPhoto(lid, photo.big); log.p = Date.now(); log.tn = photo.tn; log.ar = photo.ar; photoMem.set(pKey(lid, log.p), photo.big); }
@@ -943,11 +1090,14 @@ function openLogForm(o = {}) {
     if (await commit(multi)) { sh.close(); toast(edit ? 'Gespeichert.' : 'Gepostet.'); if (!edit) { for (const x of sheets.slice()) x.close(); ui.feedKind = ''; switchTab('feed'); $('#v-feed').scrollTop = 0; } }
     else idle();
   }
-  form.addEventListener('input', () => { err.hidden = true; });
+  form.addEventListener('input', e => { err.hidden = true; if (e.target.id === 'lf-mq') runSearch(e.target.value.trim()); });
   form.addEventListener('click', e => {
     if (!e.target.closest('#lf-go,#lf-mark')) err.hidden = true;
     const kb = e.target.closest('[data-k]'); if (kb) { applyKind(kb.dataset.k); pp?.setKind(kind); }
     const w = e.target.closest('[data-u]'); if (w) w.setAttribute('aria-pressed', w.getAttribute('aria-pressed') !== 'true');
+    const pk = e.target.closest('[data-pick]'); if (pk && mRes[+pk.dataset.pick]) { music = mRes[+pk.dataset.pick]; mOpen = false; drawMusic(); }
+    if (e.target.closest('#lf-addmusic,#lf-mchange')) { music = null; mOpen = true; drawMusic(); }
+    if (e.target.closest('#lf-nomusic')) { music = null; mOpen = false; drawMusic(); }
     if (e.target.closest('#lf-nophoto')) { photo = { state: edit?.p ? 'removed' : 'none' }; drawPhoto(); }
     if (e.target.closest('#lf-mark')) save(true);
   });
@@ -1349,8 +1499,10 @@ function renderAll() {
   const bd = $('#wish-badge'), nb = Object.values(S.wishes).filter(w => w && typeof w === 'object' && w.o === cfg.me && isPend(w)).length;
   if (bd) { bd.hidden = !nb; bd.textContent = nb; bd.setAttribute('aria-label', nb + ' offene Vorschläge'); }
   for (const sh of sheets.slice()) sh.refresh?.();
+  musicPaint();
 }
 function switchTab(t) {
+  if (player.key && ui.tab !== t) musicStop();
   ui.tab = t;
   for (const v of app.querySelectorAll('.view')) v.hidden = v.id !== 'v-' + t;
   for (const b of app.querySelectorAll('.tab[data-tab]')) { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
@@ -1387,6 +1539,7 @@ const ACT = {
   feedall: () => { ui.feedKind = ''; renderAll(); },
   metab: b => { ui.meTab = b.dataset.id; renderAll(); },
   activity: () => openActivity(),
+  music: b => musicToggle(b.dataset.mk),
   gowish: () => { for (const x of sheets.slice()) x.close(); ui.wishTab = 'mine'; switchTab('wish'); },
   sharetab: () => { ui.meTab = 'more'; switchTab('profil'); },
   wishtab: b => { ui.wishTab = b.dataset.id; renderAll(); },
@@ -1562,17 +1715,17 @@ async function boot() {
   cfg.crew = cfg.local ? 'lokal' : 'alle';          // ein gemeinsamer Raum für alle, die die App haben
   if (typeof L === 'undefined') return screen(`<span class="brand">Chillcheck</span><p class="lead">Die Karte konnte nicht geladen werden. Prüf dein Netz und lad die Seite neu.</p><button class="btn primary" onclick="location.reload()">Neu laden</button>`);
   be = cfg.local ? localBackend(cfg.crew) : remoteBackend(cfg.db);
-  if (PREVIEW && cfg.local && (await be.get('d/meta'))?.v !== 4) {          // Beispieldaten, klar als Beispiel markiert
+  if (PREVIEW && cfg.local && (await be.get('d/meta'))?.v !== 5) {          // Beispieldaten, klar als Beispiel markiert
     for (const x of ['cb.local.lokal', 'cb.me.lokal', 'cb.view.lokal']) LS.del(x);
     const t = Date.now(), k = 'beispielkaan', m = 'beispielmert', H = 3600000;
-    await be.patch({ meta: { v: 4 },
+    await be.patch({ meta: { v: 5 },
       ['people/' + k]: { n: 'Kaan (Beispiel)', av: 'a8', bio: 'Beispiel-Profil. Immer hungrig, nie pünktlich.', t }, ['people/' + m]: { n: 'Mert (Beispiel)', av: 'a4', bio: 'Beispiel-Profil. Testet jeden Supermarkt.', t },
       'spots/bsp1': { n: 'Dönerbude am Bahnhof (Beispiel)', la: 51.4779, lo: 7.2169, by: k, t, k: 'resto' },
       'spots/bsp4': { n: 'Kiosk am Park (Beispiel)', la: 51.4835, lo: 7.2095, by: m, t, k: 'kiosk' },
       'logs/bsp3': { s: 'bsp4', by: m, d: today(), st: 9, r: 'Beispiel-Beitrag: Hat alles, auch um drei Uhr nachts.', t: t - 5 * H },
       'spots/bsp2': { n: 'Minigolf am See (Beispiel)', la: 51.4902, lo: 7.2301, by: k, t },
       'spots/bsp3': { n: 'Supermarkt am Markt (Beispiel)', la: 51.4712, lo: 7.2388, by: m, t, k: 'markt' },
-      'logs/bsp1': { s: 'bsp1', by: k, d: today(), st: 8, h: 'Dürüm-Donnerstag', r: 'Beispiel-Beitrag: Dürüm stark, Sitzplätze knapp.', w: { [m]: true }, t: t - H },
+      'logs/bsp1': { s: 'bsp1', by: k, d: today(), st: 8, h: 'Dürüm-Donnerstag', m: DEMO_SONGS[0], r: 'Beispiel-Beitrag: Dürüm stark, Sitzplätze knapp.', w: { [m]: true }, t: t - H },
       'logs/bsp2': { s: 'bsp3', by: m, d: today(), st: 5, r: 'Beispiel-Beitrag: Auswahl okay, Pfandautomat schon wieder kaputt.', t: t - 3 * H },
       'cm/bsp1/c1': { by: m, x: 'Nächstes Mal zahlst du.', t: t - H / 2 }, 'rx/bsp1': { [m]: { e: '🔥', t: t - H / 3 } },
       'wishes/bsp1': { o: k, by: k, x: 'Minigolf und danach Döner', s: 'bsp2', in: { [k]: true, [m]: true }, t: t - 2 * H } });
