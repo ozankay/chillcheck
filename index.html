@@ -62,6 +62,13 @@ p{margin:0}
 .top .sp{flex:1}
 .addbtn{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--yellow);color:#0F0F0F;flex:none;transition:transform .12s}
 .addbtn:active{transform:scale(.94)}
+.topbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:var(--ink);flex:none}
+.topbtn .badge{top:1px;left:auto;right:0}
+.act{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}
+.act-main{flex:1;min-width:0;display:grid;gap:3px}
+.act-text{overflow-wrap:anywhere;line-height:1.4}
+.act-text b{font-weight:600}
+.act.new .av{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--yellow)}
 .addbtn .ic{stroke-width:1.8}
 .brand{font:italic 400 33px/1 var(--serif);letter-spacing:-.01em}
 .brand i{font-style:inherit}
@@ -128,6 +135,9 @@ a.btn{text-decoration:none}
 .eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;font-size:13px;color:var(--muted)}
 .name{font-weight:600;color:var(--ink)}
 .title{display:block;margin-top:12px;font:400 33px/1.02 var(--serif);letter-spacing:-.012em;overflow-wrap:anywhere;text-wrap:balance}
+.title.small{font-size:24px;margin-top:10px}
+.where{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:13.5px;color:var(--muted);text-align:left;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px}
+.where .ic{width:14px;height:14px;flex:none}
 .rate{display:flex;align-items:center;gap:10px;margin-top:9px}
 .rate .tag{margin-left:auto}
 .ph{display:block;width:100%;margin-top:16px;border-radius:3px;overflow:hidden;background:var(--fill) center/cover no-repeat;aspect-ratio:var(--ar,1.33)}
@@ -163,7 +173,9 @@ a.btn{text-decoration:none}
 .mapview>.seg{position:absolute;z-index:2;top:12px;left:50%;transform:translateX(-50%);padding:2px 20px;border-radius:99px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.12)}
 .mapview .locate{position:absolute;z-index:2;right:16px;bottom:30px;width:44px;height:44px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.12)}
 .rank{position:absolute;inset:0;overflow-y:auto;padding:70px 22px 30px;background:var(--bg);z-index:1}
-.seg{display:inline-flex;gap:22px}
+.seg{display:inline-flex;gap:20px;max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex-shrink:0}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none}
 .seg button{min-height:38px;font-size:15px;color:var(--muted);border-bottom:2px solid transparent}
 .seg button.on{color:var(--ink);border-bottom-color:var(--yellow)}
 .leaflet-container{font:inherit;background:#EDEDEC}
@@ -382,6 +394,9 @@ const PATHS = {
   trash: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>',
   edit: '<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/>',
   check: '<path d="M4.500 12.500l5 5 10-11"/>',
+  fork: '<path d="M7 3v6.500a2.500 2.500 0 0 0 5 0V3M9.500 12v9M17.500 3c-2 1.500-3 4-3 7.500h3V21"/>',
+  shop: '<path d="M4 9.500 5.500 4h13L20 9.500M4 9.500h16M5.500 9.500V20h13V9.500M9.500 20v-5.500h5V20"/>',
+  bell: '<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 20.500a2.200 2.200 0 0 0 4 0"/>',
   send: '<path d="M4 12 20 4l-5 16-3.500-6.500z"/>',
   search: '<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>',
   cart: '<path d="M3 4.500h2.500l2.200 10.500h10.300l2-7.500H6.600"/><circle cx="9.500" cy="19" r="1.400"/><circle cx="16.500" cy="19" r="1.400"/>',
@@ -577,23 +592,35 @@ const avatarOf = (p, s = 28) => `<span class="av${p.img ? ' img' : ''}" style="-
 const avatar = (id, s = 28) => avatarOf(P(id), s);
 const starsInner = v => Array.from({ length: 5 }, (_, i) => `<span class="st" style="--f:${Math.max(0, Math.min(1, (v - i * 2) / 2)) * 100}%"><i></i><i></i></span>`).join('');
 const stars = v => `<span class="stars" role="img" aria-label="${num(v)} von 5 Sternen">${starsInner(v)}</span>`;
-const kindOf = sid => S.spots[sid]?.k === 'markt' ? 'markt' : 'chill';
+const KINDS = {
+  chill: { one: 'Treffen', many: 'Treffen', rank: 'Chillorte', ic: 'pin', q: 'Wo war\u2019s?', ph: 'Suchen: Name, Straße, Stadt', nm: 'z. B. Bank am See', rev: 'Was ging ab? Stimmung, Leute, wer zu spät kam …', osm: [], none: 'Noch kein Ort.', what: 'ein Treffen' },
+  markt: { one: 'Supermarkt', many: 'Supermärkte', rank: 'Supermärkte', ic: 'cart', q: 'Welcher Supermarkt?', ph: 'Suchen: Name des Markts, Straße, Stadt', nm: 'z. B. Supermarkt an der Hauptstraße', rev: 'Auswahl, Preise, Kassenschlange, Pfandautomat …', osm: ['shop:supermarket'], none: 'Noch kein Supermarkt.', what: 'einen Supermarkt' },
+  resto: { one: 'Restaurant', many: 'Restaurants', rank: 'Restaurants', ic: 'fork', q: 'Welches Restaurant?', ph: 'Suchen: Name des Restaurants, Straße, Stadt', nm: 'z. B. Pizzeria an der Ecke', rev: 'Essen, Portionen, Preise, Service …', osm: ['amenity:restaurant', 'amenity:fast_food', 'amenity:cafe'], none: 'Noch kein Restaurant.', what: 'ein Restaurant' },
+  kiosk: { one: 'Kiosk', many: 'Kioske', rank: 'Kioske', ic: 'shop', q: 'Welcher Kiosk?', ph: 'Suchen: Name des Kiosks, Straße, Stadt', nm: 'z. B. Kiosk am Park', rev: 'Auswahl, Preise, Öffnungszeiten, wie der Chef drauf ist …', osm: ['shop:kiosk', 'shop:convenience'], none: 'Noch kein Kiosk.', what: 'einen Kiosk' }
+};
+const KIND_ORDER = ['chill', 'resto', 'kiosk', 'markt'];
+const kindOf = sid => KINDS[S.spots[sid]?.k] ? S.spots[sid].k : 'chill';
+const kindFromOsm = (k, v) => k === 'shop' && v === 'supermarket' ? 'markt' : k === 'shop' && (v === 'kiosk' || v === 'convenience') ? 'kiosk' : k === 'amenity' && (v === 'restaurant' || v === 'fast_food' || v === 'cafe') ? 'resto' : '';
+const kindTag = k => k === 'chill' ? '' : `<span class="tag">${ic(KINDS[k].ic)}${KINDS[k].one}</span>`;
+/* Reaktion: früher nur das Emoji, jetzt mit Zeitpunkt. Beides wird gelesen. */
+const rxE = v => typeof v === 'string' ? v : v && typeof v === 'object' && typeof v.e === 'string' ? v.e : '';
 const cmList = id => Object.entries(S.cm[id] && typeof S.cm[id] === 'object' ? S.cm[id] : {}).filter(([cid, c]) => okId(cid) && c && typeof c === 'object').sort((a, b) => (+a[1].t || 0) - (+b[1].t || 0));
 const isPend = w => !w.done && !w.ok && w.by !== w.o;          // Vorschlag eines Freundes, noch nicht angenommen
 function postBody(id, l, compact) {
   const sp = S.spots[l.s], st = stOf(l), k = kindOf(l.s);
   const withs = Object.keys(l.w && typeof l.w === 'object' ? l.w : {}).filter(u => S.people[u]).map(u => P(u).n);
   const rx = S.rx[id] && typeof S.rx[id] === 'object' ? S.rx[id] : {};
-  const counts = {}; for (const u in rx) if (RX.includes(rx[u])) counts[rx[u]] = (counts[rx[u]] || 0) + 1;
-  const mine = rx[cfg.me], cms = cmList(id), open = ui.rxOpen === id;
+  const counts = {}; for (const u in rx) { const e = rxE(rx[u]); if (RX.includes(e)) counts[e] = (counts[e] || 0) + 1; }
+  const mine = rxE(rx[cfg.me]), cms = cmList(id), open = ui.rxOpen === id;
   let photo = '';
   if (l.p) {
     const k2 = pKey(id, l.p), have = photoMem.get(k2), ar = Math.max(.75, Math.min(1.91, +l.ar || 1.33));
     photo = `<button class="ph" data-act="photo" data-id="${esc(id)}" data-lid="${esc(id)}" data-p="${esc(l.p)}" ${have ? 'data-ok="1"' : ''} style="--ar:${ar};${okImg(l.tn) ? `background-image:url(${l.tn})` : ''}" aria-label="Foto groß ansehen"><img alt="Foto zum Beitrag"${have ? ` src="${have}"` : ''}></button>`;
   }
   return `<div class="eyebrow">${avatar(l.by, 22)}<button class="name" data-act="who" data-id="${esc(l.by)}">${esc(P(l.by).n)}</button><span>${esc(fmtDate(l.d))}${withs.length ? ' · mit ' + esc(withs.join(', ')) : ''}</span></div>
-    ${compact ? '' : `<button class="title spotlink" data-act="spot" data-id="${esc(l.s)}">${esc(sp?.n || 'Gelöschter Ort')}</button>`}
-    <div class="rate">${stars(st)}<span class="numeral">${num(st)}</span>${!compact && k === 'markt' ? `<span class="tag">${ic('cart')}Supermarkt</span>` : ''}</div>
+    ${l.h ? `<h3 class="title${compact ? ' small' : ''}">${esc(l.h)}</h3>${compact ? '' : `<button class="where spotlink" data-act="spot" data-id="${esc(l.s)}">${ic(KINDS[k].ic)}${esc(sp?.n || 'Gelöschter Ort')}</button>`}`
+      : compact ? '' : `<button class="title spotlink" data-act="spot" data-id="${esc(l.s)}">${esc(sp?.n || 'Gelöschter Ort')}</button>`}
+    <div class="rate">${stars(st)}<span class="numeral">${num(st)}</span>${compact ? '' : kindTag(k)}</div>
     ${photo}
     ${l.r ? `<p class="review">${esc(l.r)}</p>` : ''}
     <div class="acts">
@@ -686,17 +713,22 @@ function locate(cb) {
 /* Ortssuche über OpenStreetMap-Daten (Photon, bei Ausfall Nominatim) */
 async function geoSearch(q, near, kind) {
   if (PREVIEW) return [];
-  try {
-    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=de${near ? `&lat=${near[0]}&lon=${near[1]}` : ''}${kind === 'markt' ? '&osm_tag=shop:supermarket' : ''}`);
+  const photon = async tags => {
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lang=de${near ? `&lat=${near[0]}&lon=${near[1]}` : ''}${tags.map(t => '&osm_tag=' + t).join('')}`);
     if (!r.ok) throw 0;
     return (await r.json()).features.map(f => {
       const p = f.properties || {}, street = [p.street, p.housenumber].filter(Boolean).join(' ');
-      return { n: p.name || street || p.city || q, a: [p.name ? street : '', p.district, p.city || p.county, p.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '), la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], k: p.osm_key === 'shop' && p.osm_value === 'supermarket' ? 'markt' : '' };
+      return { n: p.name || street || p.city || q, a: [p.name ? street : '', p.district, p.city || p.county, p.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '), la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], k: kindFromOsm(p.osm_key, p.osm_value) };
     });
+  };
+  try {
+    const tags = KINDS[kind]?.osm || []; let res = await photon(tags);
+    if (!res.length && tags.length) res = await photon([]);
+    return res;
   } catch {
     try {
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=de&q=${encodeURIComponent(q)}`);
-      return (await r.json()).map(x => ({ n: x.name || String(x.display_name).split(',')[0], a: String(x.display_name).split(',').slice(1, 4).join(',').trim(), la: +x.lat, lo: +x.lon, k: x.type === 'supermarket' ? 'markt' : '' }));
+      return (await r.json()).map(x => ({ n: x.name || String(x.display_name).split(',')[0], a: String(x.display_name).split(',').slice(1, 4).join(',').trim(), la: +x.lat, lo: +x.lon, k: kindFromOsm(x.category, x.type) }));
     } catch { return []; }
   }
 }
@@ -727,10 +759,10 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
   const q = $('#pp-q', host), sugEl = $('#pp-sug', host), hint = $('#pp-hint', host), nameF = $('#pp-namef', host), nameI = $('#pp-name', host), lbl = $('#pp-lbl', host);
   let sel = null, marker = null, sug = [], token = 0, addr = '', dead = false;
   const setKind = k => {
-    kind = k === 'markt' ? 'markt' : 'chill';
-    lbl.textContent = label || (kind === 'markt' ? 'Welcher Supermarkt?' : 'Wo war\u2019s?');
-    q.placeholder = PREVIEW ? 'Eingetragene Orte suchen' : kind === 'markt' ? 'Suchen: Name des Markts, Straße, Stadt' : 'Suchen: Name, Straße, Stadt';
-    nameI.placeholder = kind === 'markt' ? 'z. B. Supermarkt an der Hauptstraße' : 'z. B. Dönerladen am Bahnhof';
+    kind = KINDS[k] ? k : 'chill';
+    lbl.textContent = label || KINDS[kind].q;
+    q.placeholder = PREVIEW ? 'Eingetragene Orte suchen' : KINDS[kind].ph;
+    nameI.placeholder = KINDS[kind].nm;
   };
   setKind(kind);
   const sv = startView(), b = spotBounds();
@@ -807,7 +839,7 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
       if (!sel) return { err: 'Wo war das? Such den Ort oder setz einen Punkt auf die Karte.' };
       if (sel.spotId) return { spotId: sel.spotId };
       const n = nameI.value.trim(); if (!n) { nameI.focus(); return { err: 'Gib dem Ort noch einen Namen.' }; }
-      return { spot: { n: n.slice(0, 60), la: +sel.la.toFixed(6), lo: +sel.lo.toFixed(6), ...(addr ? { a: addr.slice(0, 120) } : {}), ...(kind === 'markt' ? { k: 'markt' } : {}) } };
+      return { spot: { n: n.slice(0, 60), la: +sel.la.toFixed(6), lo: +sel.lo.toFixed(6), ...(addr ? { a: addr.slice(0, 120) } : {}), ...(kind !== 'chill' ? { k: kind } : {}) } };
     },
     destroy() { dead = true; token++; untile(); setTimeout(() => { try { map.remove(); } catch { } }, 400); }
   };
@@ -838,14 +870,15 @@ function openLogForm(o = {}) {
   const editId = o.logId, edit = editId ? S.logs[editId] : null;
   const fixed = edit ? edit.s : (o.spotId && S.spots[o.spotId] ? o.spotId : '');
   const others = Object.keys(S.people).filter(u => u !== cfg.me && okId(u));
-  let kind = fixed ? kindOf(fixed) : o.kind === 'markt' ? 'markt' : 'chill', busy = false;
+  let kind = fixed ? kindOf(fixed) : KINDS[o.kind] ? o.kind : 'chill', busy = false;
   const sh = openSheet({ title: edit ? 'Beitrag bearbeiten' : fixed ? 'Bewerten' : 'Neuer Beitrag', full: true, sticky: true });
   let photo = edit?.p ? { state: 'keep' } : { state: 'none' };
   const goLabel = edit ? 'Speichern' : 'Posten';
   sh.body.innerHTML = `<form class="form" novalidate>
-    ${fixed ? `<div class="fixedspot">${ic(kind === 'markt' ? 'cart' : 'pin')}<span>${esc(S.spots[fixed]?.n || 'Ort')}</span></div>` : `
-      <div><div class="seg" role="group" aria-label="Was willst du bewerten?"><button type="button" data-k="chill">Treffen</button><button type="button" data-k="markt">Supermarkt</button></div></div>
+    ${fixed ? `<div class="fixedspot">${ic(KINDS[kind].ic)}<span>${esc(S.spots[fixed]?.n || 'Ort')}</span></div>` : `
+      <div><div class="seg" role="group" aria-label="Was willst du bewerten?">${KIND_ORDER.map(k => `<button type="button" data-k="${k}">${KINDS[k].one}</button>`).join('')}</div></div>
       <div class="form" id="lf-pp"></div>`}
+    <div class="field"><label class="lbl" for="lf-title">Titel</label><input id="lf-title" type="text" maxlength="50" autocomplete="off" value="${esc(edit?.h || '')}" placeholder="z. B. Grillabend am See"><p class="hint">Steht groß über deinem Beitrag. Ohne Titel steht dort der Name des Ortes.</p></div>
     <div class="field"><span class="lbl">Wie war\u2019s?</span><div class="starrow" id="lf-stars"></div></div>
     <div class="field"><label class="lbl" for="lf-date">Wann war das?</label><input type="date" id="lf-date" max="${today()}" value="${esc(edit?.d || today())}"><p class="hint">Auch Sachen von früher kannst du nachtragen.</p></div>
     <div class="field"><label class="lbl" for="lf-rev">Review</label><textarea id="lf-rev" rows="4" maxlength="1500">${esc(edit?.r || '')}</textarea></div>
@@ -859,8 +892,8 @@ function openLogForm(o = {}) {
   const applyKind = k => {
     kind = k;
     form.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    const wf = $('#lf-withf', form); if (wf) wf.hidden = k === 'markt';
-    $('#lf-rev', form).placeholder = k === 'markt' ? 'Auswahl, Preise, Kassenschlange, Pfandautomat …' : 'Was ging ab? Essen, Stimmung, wer zu spät kam …';
+    const wf = $('#lf-withf', form); if (wf) wf.hidden = k === 'markt';          // nur beim Supermarkt fällt „Wer war dabei“ weg
+    $('#lf-rev', form).placeholder = KINDS[k].rev;
   };
   const pp = fixed ? null : placePicker($('#lf-pp', form), { start: o.start, kind, onKind: applyKind });
   applyKind(kind);
@@ -894,6 +927,7 @@ function openLogForm(o = {}) {
     busy = true; go.disabled = true; go.textContent = photo.state === 'new' ? 'Lade Foto hoch …' : 'Speichert …';
     const lid = editId || newId();
     const log = { s: sid, by: cfg.me, d, st, t: edit?.t || Date.now() };
+    const h = $('#lf-title', form).value.trim(); if (h) log.h = h.slice(0, 50);
     const r = $('#lf-rev', form).value.trim(); if (r) log.r = r.slice(0, 1500);
     if (kind !== 'markt') { const w = {}; form.querySelectorAll('[data-u][aria-pressed=true]').forEach(b => { w[b.dataset.u] = true; }); if (Object.keys(w).length) log.w = w; }
     try {
@@ -932,7 +966,7 @@ function openSpotSheet(sid) {
     const canDel = s.by === cfg.me && !list.length && !Object.values(S.wishes).some(w => w && w.s === sid);
     const la = +s.la, lo = +s.lo;
     if (setHTML(sh.body, `
-      <p class="sub" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${k === 'markt' ? `<span class="tag">${ic('cart')}Supermarkt</span>` : ''}${s.a ? esc(s.a) : ''}</p>
+      <p class="sub" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${kindTag(k)}${s.a ? esc(s.a) : ''}</p>
       <div class="spotscore">${st.n ? `<span class="big">${num(st.avg)}</span><div>${stars(Math.round(st.avg))}<div class="sub">${st.n === 1 ? 'eine Bewertung' : st.n + ' Bewertungen'}</div></div>` : `<div class="sub">Markiert von ${esc(P(s.by).n)}, noch nicht bewertet.</div>`}</div>
       <div class="rowbtns">
         <button class="btn primary" data-act="ratespot" data-id="${esc(sid)}">${mineRated ? 'Nochmal bewerten' : 'Bewerten'}</button>
@@ -956,7 +990,7 @@ function openComments(lid) {
   sh.refresh = () => {
     const log = S.logs[lid]; if (!log) return sh.close();
     const rx = S.rx[lid] && typeof S.rx[lid] === 'object' ? S.rx[lid] : {}, by = {};
-    for (const u in rx) if (RX.includes(rx[u])) (by[rx[u]] ||= []).push(P(u).n);
+    for (const u in rx) { const e = rxE(rx[u]); if (RX.includes(e) && S.people[u]) (by[e] ||= []).push(P(u).n); }
     const cms = Object.entries(S.cm[lid] && typeof S.cm[lid] === 'object' ? S.cm[lid] : {}).filter(([id, c]) => okId(id) && c).sort((a, b) => (+a[1].t || 0) - (+b[1].t || 0));
     const atEnd = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 60;
     if (setHTML(sc, `<p class="muted" style="padding:2px 0 8px">${esc(P(log.by).n)} über <b>${esc(S.spots[log.s]?.n || 'einen Ort')}</b></p>
@@ -999,7 +1033,7 @@ function openWishForm(owner) {
     const x = $('#wf-x', form).value.trim(), multi = {}; let sid = '';
     if (pp) { const v = pp.value(); if (v.err) { err.textContent = v.err; err.hidden = false; return; } if (v.spotId) sid = v.spotId; else { sid = newId(); multi['spots/' + sid] = { ...v.spot, by: cfg.me, t: Date.now() }; } }
     if (!x && !sid) { err.textContent = 'Schreib rein, worauf du Bock hast.'; err.hidden = false; return; }
-    const w = { o: owner, by: cfg.me, t: Date.now(), in: { [cfg.me]: true } }; if (x) w.x = x.slice(0, 200); if (sid) w.s = sid;
+    const w = { o: owner, by: cfg.me, t: Date.now(), in: { [cfg.me]: Date.now() } }; if (x) w.x = x.slice(0, 200); if (sid) w.s = sid;
     multi['wishes/' + newId()] = w; busy = true;
     if (await commit(multi)) { sh.close(); toast(mine ? 'Steht auf deiner Liste.' : `Vorschlag ist raus. ${P(owner).n} kann ihn annehmen.`); } else busy = false;
   });
@@ -1080,6 +1114,46 @@ function inviteLink() {
   const base = location.origin + location.pathname;
   return DB_URL ? base : `${base}#db=${btoa(cfg.db).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 }
+/* Aktivität: was andere bei mir gemacht haben, neueste zuerst */
+const seenKey = () => `cb.seen.${cfg.crew}.${cfg.me}`, seenAt = () => +LS.get(seenKey()) || 0;
+function activity() {
+  const ev = [], me = cfg.me, all = logsArr(), mine = new Set(all.filter(([, l]) => l.by === me).map(([, l]) => l.s));
+  for (const [id, l] of all) {
+    if (l.by === me) {
+      const rx = S.rx[id] && typeof S.rx[id] === 'object' ? S.rx[id] : {};
+      for (const u in rx) { const e = rxE(rx[u]); if (u !== me && S.people[u] && RX.includes(e)) ev.push({ t: +rx[u]?.t || +l.t || 0, by: u, k: 'rx', e, log: id }); }
+      for (const [, c] of cmList(id)) if (c.by !== me && S.people[c.by]) ev.push({ t: +c.t || 0, by: c.by, k: 'cm', x: String(c.x || ''), log: id });
+    } else if (S.people[l.by] && S.spots[l.s] && (S.spots[l.s].by === me || mine.has(l.s))) ev.push({ t: +l.t || 0, by: l.by, k: 'rate', log: id, spot: l.s, st: stOf(l) });
+  }
+  for (const [id, w] of Object.entries(S.wishes)) {
+    if (!okId(id) || !w || typeof w !== 'object') continue;
+    const what = String(w.x || S.spots[w.s]?.n || 'ein Wunsch');
+    if (w.o === me) {
+      if (w.by !== me && S.people[w.by]) ev.push({ t: +w.t || 0, by: w.by, k: 'sug', x: what, wish: id });
+      for (const u in (w.in && typeof w.in === 'object' ? w.in : {})) if (u !== me && u !== w.by && S.people[u]) ev.push({ t: (w.in[u] > 1 ? +w.in[u] : 0) || +w.t || 0, by: u, k: 'in', x: what, wish: id });
+    } else if (w.by === me && w.ok && S.people[w.o]) ev.push({ t: (w.ok > 1 ? +w.ok : 0) || +w.t || 0, by: w.o, k: 'ok', x: what, wish: id });
+  }
+  return ev.sort((a, b) => b.t - a.t).slice(0, 80);
+}
+function openActivity() {
+  const prev = seenAt(); LS.set(seenKey(), String(Date.now()));
+  const sh = openSheet({ title: 'Aktivität', full: true }); sh.act = true; const cut = (x, n = 70) => x.length > n ? x.slice(0, n - 1) + '…' : x;
+  sh.onClose = () => { LS.set(seenKey(), String(Date.now())); renderTop(); };
+  sh.refresh = () => {
+    const ev = activity();
+    setHTML(sh.body, ev.length ? ev.map(e => {
+      const who = `<b>${esc(P(e.by).n)}</b>`, sp = esc(S.logs[e.log]?.h || S.spots[S.logs[e.log]?.s]?.n || 'deinem Beitrag');
+      const [act, id, text, sub] = e.k === 'rx' ? ['comments', e.log, `${who} hat mit ${e.e} reagiert`, sp]
+        : e.k === 'cm' ? ['comments', e.log, `${who} hat kommentiert: „${esc(cut(e.x))}“`, sp]
+        : e.k === 'rate' ? ['spot', e.spot, `${who} hat ${esc(S.spots[e.spot]?.n || 'einen Ort')} auch bewertet`, `Note ${num(e.st)}`]
+        : e.k === 'sug' ? ['gowish', '', `${who} schlägt dir vor: „${esc(cut(e.x))}“`, 'Wishlist']
+        : e.k === 'in' ? ['gowish', '', `${who} ist dabei: „${esc(cut(e.x))}“`, 'Wishlist']
+        : ['who', e.by, `${who} hat deinen Vorschlag angenommen: „${esc(cut(e.x))}“`, 'Wishlist'];
+      return `<button class="act${e.t > prev ? ' new' : ''}" data-act="${act}" data-id="${esc(id)}">${avatar(e.by, 40)}<span class="act-main"><span class="act-text">${text}</span><span class="sub">${e.t ? esc(ago(e.t)) + ' · ' : ''}${sub}</span></span></button>`;
+    }).join('') : `<div class="empty"><p>Noch nichts. Sobald jemand auf deine Beiträge reagiert, sie kommentiert oder bei deinen Wünschen mitmacht, steht es hier.</p></div>`);
+  };
+  sh.refresh(); renderTop();
+}
 /* Kopf eines Profils: Bild, Name, Beschreibung, drei Zahlen */
 function profileHead(uid, own) {
   const p = P(uid), st = personStats(uid);
@@ -1095,7 +1169,7 @@ function wishHTML(id, w, showOwner) {
   return `<div class="wish${w.done ? ' done' : ''}${pend ? ' pending' : ''}">
     ${showOwner ? `<div class="eyebrow">${avatar(w.o, 22)}<button class="name" data-act="who" data-id="${esc(w.o)}">${esc(P(w.o).n)}</button><span>hat Bock auf</span></div>` : ''}
     <div class="wish-top"><div>${w.x ? `<p class="wish-text">${esc(w.x)}</p>` : ''}${!w.x && !sp ? '<p class="wish-text muted">Ort gelöscht</p>' : ''}</div>${canDel && !(pend && mine) ? `<button class="icon-btn" data-act="wishdel" data-id="${esc(id)}" aria-label="Wunsch löschen">${ic('trash')}</button>` : ''}</div>
-    ${sp ? `<button class="spotchip" data-act="spot" data-id="${esc(w.s)}">${ic(kindOf(w.s) === 'markt' ? 'cart' : 'pin')}${esc(sp.n)}</button>` : ''}
+    ${sp ? `<button class="spotchip" data-act="spot" data-id="${esc(w.s)}">${ic(KINDS[kindOf(w.s)].ic)}${esc(sp.n)}</button>` : ''}
     <div class="wish-meta">${other ? `${avatar(w.by, 18)}Vorschlag von ${esc(w.by === cfg.me ? 'dir' : P(w.by).n)} · ` : ''}${esc(ago(w.t))}${w.done ? ' · erledigt' : pend ? (mine ? '' : ` · wartet auf ${esc(P(w.o).n)}`) : other ? ' · angenommen' : ''}</div>
     ${ins.length && !w.done ? `<div class="wish-in"><span class="avs">${ins.slice(0, 6).map(u => avatar(u, 24)).join('')}</span><span>Dabei: ${esc(ins.map(u => u === cfg.me ? 'du' : P(u).n).join(', '))}</span></div>` : ''}
     <div class="wish-actions">
@@ -1126,7 +1200,8 @@ function openProfileSheet(uid) {
 /* ---------- Ansichten ---------- */
 function renderTop() {
   const t = $('.top'); if (!t) return;
-  setHTML(t, `<span class="brand">Chillcheck</span><span class="sp"></span>${cfg.local ? `<span class="net" style="color:var(--muted)">${PREVIEW ? 'Vorschau' : 'Demo'}</span>` : net === 'off' ? '<span class="net">offline</span>' : net === 'denied' ? '<span class="net">kein Zugriff</span>' : ''}<button class="addbtn" data-act="add" aria-label="Neuer Beitrag">${ic('plus')}</button>`);
+  const seen = seenAt(), nNew = sheets.some(x => x.act) ? 0 : activity().filter(e => e.t > seen).length;
+  setHTML(t, `<span class="brand">Chillcheck</span><span class="sp"></span>${cfg.local ? `<span class="net" style="color:var(--muted)">${PREVIEW ? 'Vorschau' : 'Demo'}</span>` : net === 'off' ? '<span class="net">offline</span>' : net === 'denied' ? '<span class="net">kein Zugriff</span>' : ''}<button class="topbtn" data-act="activity" aria-label="Aktivität${nNew ? ', ' + nNew + ' neu' : ''}">${ic('bell')}${nNew ? `<span class="badge" id="act-badge">${nNew > 9 ? '9+' : nNew}</span>` : ''}</button><button class="addbtn" data-act="add" aria-label="Neuer Beitrag">${ic('plus')}</button>`);
 }
 function renderFeed() {
   const el = $('#v-feed');
@@ -1134,8 +1209,7 @@ function renderFeed() {
   const all = logsArr(), list = all.filter(([, l]) => !ui.feedKind || kindOf(l.s) === ui.feedKind);
   setHTML($('#feed-head', el), all.length ? `<div class="chips">
       <button class="chip${!ui.feedKind ? ' on' : ''}" data-act="feedall">Alle</button>
-      <button class="chip${ui.feedKind === 'chill' ? ' on' : ''}" data-act="feedkind" data-id="chill">Treffen</button>
-      <button class="chip${ui.feedKind === 'markt' ? ' on' : ''}" data-act="feedkind" data-id="markt">Supermärkte</button>
+      ${KIND_ORDER.map(k => `<button class="chip${ui.feedKind === k ? ' on' : ''}" data-act="feedkind" data-id="${k}">${KINDS[k].many}</button>`).join('')}
     </div>` : '');
   /* Beiträge einzeln aktualisieren: Das Kommentarfeld unter jedem Beitrag bleibt stehen, auch wenn live etwas Neues reinkommt. */
   const listEl = $('#feed-list', el), have = new Map([...listEl.children].map(c => [c.dataset.id, c]));
@@ -1150,7 +1224,7 @@ function renderFeed() {
     if (listEl.children[i] !== a) listEl.insertBefore(a, listEl.children[i] || null);
   });
   for (const a of have.values()) a.remove();
-  setHTML($('#feed-empty', el), !all.length ? `<div class="empty"><h2>Noch nichts gepostet.</h2><p>Bewerte das erste Treffen oder den ersten Supermarkt: Ort, Sterne, Review, Foto. Alle sehen es sofort und können reagieren und kommentieren.</p><button class="btn primary" data-act="add">${ic('plus')}Ersten Beitrag posten</button></div>`
+  setHTML($('#feed-empty', el), !all.length ? `<div class="empty"><h2>Noch nichts gepostet.</h2><p>Bewerte den ersten Ort, egal ob Treffen, Restaurant, Kiosk oder Supermarkt: Sterne, Review, Foto. Alle sehen es sofort und können reagieren und kommentieren.</p><button class="btn primary" data-act="add">${ic('plus')}Ersten Beitrag posten</button></div>`
     : !list.length ? `<div class="empty"><p>Hier gibt\u2019s noch nichts.</p></div>` : '');
 }
 let M = null, Mlayer = null, Msig = '', Mfit = false, Mmoved = false;
@@ -1178,7 +1252,7 @@ function renderMap() {
   if (sig !== Msig) {
     Msig = sig; Mlayer.clearLayers();
     for (const r of rows) {
-      const icon = r.n ? pinIcon(num(r.avg), '', r.k === 'markt' ? ic('cart') : '<span class="s"></span>') : pinIcon(r.w ? 'Wunsch' : 'neu', 'todo', r.k === 'markt' ? ic('cart') : r.w ? ic('wish') : '');
+      const icon = r.n ? pinIcon(num(r.avg), '', r.k !== 'chill' ? ic(KINDS[r.k].ic) : '<span class="s"></span>') : pinIcon(r.w ? 'Wunsch' : 'neu', 'todo', r.k !== 'chill' ? ic(KINDS[r.k].ic) : r.w ? ic('wish') : '');
       L.marker([+r.s.la, +r.s.lo], { icon, title: r.s.n, zIndexOffset: r.n ? 100 : 0 }).addTo(Mlayer).on('click', e => { L.DomEvent.stop(e); openSpotSheet(r.id); });
     }
     if (!Mfit && rows.length) {
@@ -1192,9 +1266,9 @@ function renderMap() {
     const mine = rows.filter(r => r.k === ui.rankKind);
     const rated = mine.filter(r => r.n).sort((a, b) => b.avg - a.avg || b.n - a.n), open = mine.filter(r => !r.n);
     const row = (r, i) => `<button class="rankrow" data-act="spot" data-id="${esc(r.id)}"><span class="no">${i === '' ? '–' : String(i + 1).padStart(2, '0')}</span><span class="nm"><b>${esc(r.s.n)}</b><span class="sub">${r.n ? `${stars(Math.round(r.avg))} ${r.n === 1 ? '1 Bewertung' : r.n + ' Bewertungen'}` : r.w ? 'auf einer Wishlist' : 'noch unbewertet'}</span></span>${r.n ? `<span class="numeral">${num(r.avg)}</span>` : ''}</button>`;
-    setHTML(rank, `<div class="seg" role="group" aria-label="Art"><button class="${ui.rankKind === 'chill' ? 'on' : ''}" data-act="rankkind" data-id="chill">Chillorte</button><button class="${ui.rankKind === 'markt' ? 'on' : ''}" data-act="rankkind" data-id="markt">Supermärkte</button></div>` +
+    setHTML(rank, `<div class="seg" role="group" aria-label="Art">${KIND_ORDER.map(k => `<button class="${ui.rankKind === k ? 'on' : ''}" data-act="rankkind" data-id="${k}">${KINDS[k].rank}</button>`).join('')}</div>` +
       (mine.length ? (rated.length ? rated.map(row).join('') : '') + (open.length ? `<h3 class="sec">Markiert, noch offen</h3>` + open.map(r => row(r, '')).join('') : '')
-        : `<div class="empty"><h2>${ui.rankKind === 'markt' ? 'Noch kein Supermarkt.' : 'Noch kein Ort.'}</h2><p>Sobald jemand ${ui.rankKind === 'markt' ? 'einen Supermarkt' : 'ein Treffen'} bewertet, steht ${ui.rankKind === 'markt' ? 'er' : 'der Ort'} hier nach Note sortiert.</p></div>`));
+        : `<div class="empty"><h2>${KINDS[ui.rankKind].none}</h2><p>Sobald jemand ${KINDS[ui.rankKind].what} bewertet, steht es hier nach Note sortiert.</p></div>`));
   }
 }
 function renderWish() {
@@ -1312,14 +1386,16 @@ const ACT = {
   who: b => { const id = b.dataset.id; if (id === cfg.me) { for (const s of sheets.slice()) s.close(); ui.meTab = 'posts'; switchTab('profil'); $('#v-profil').scrollTop = 0; } else openProfileSheet(id); },
   feedall: () => { ui.feedKind = ''; renderAll(); },
   metab: b => { ui.meTab = b.dataset.id; renderAll(); },
+  activity: () => openActivity(),
+  gowish: () => { for (const x of sheets.slice()) x.close(); ui.wishTab = 'mine'; switchTab('wish'); },
   sharetab: () => { ui.meTab = 'more'; switchTab('profil'); },
   wishtab: b => { ui.wishTab = b.dataset.id; renderAll(); },
   feedkind: b => { ui.feedKind = ui.feedKind === b.dataset.id ? '' : b.dataset.id; renderAll(); },
   rxopen: b => { ui.rxOpen = ui.rxOpen === b.dataset.id ? '' : b.dataset.id; renderAll(); },
-  rankkind: b => { ui.rankKind = b.dataset.id === 'markt' ? 'markt' : 'chill'; renderAll(); },
-  wishok: async b => { if (S.wishes[b.dataset.id] && await commit({ [`wishes/${b.dataset.id}/ok`]: true })) toast('Angenommen. Steht jetzt fest auf deiner Liste.'); },
+  rankkind: b => { ui.rankKind = KINDS[b.dataset.id] ? b.dataset.id : 'chill'; renderAll(); },
+  wishok: async b => { if (S.wishes[b.dataset.id] && await commit({ [`wishes/${b.dataset.id}/ok`]: Date.now() })) toast('Angenommen. Steht jetzt fest auf deiner Liste.'); },
   wishno: async b => { if (await ask('Vorschlag ablehnen? Er verschwindet von deiner Liste.', 'Ablehnen')) commit({ ['wishes/' + b.dataset.id]: null }); },
-  react: b => { const id = b.dataset.id, e = b.dataset.e; if (!S.logs[id]) return; ui.rxOpen = ''; commit({ [`rx/${id}/${cfg.me}`]: S.rx[id]?.[cfg.me] === e ? null : e }); },
+  react: b => { const id = b.dataset.id, e = b.dataset.e; if (!S.logs[id]) return; ui.rxOpen = ''; commit({ [`rx/${id}/${cfg.me}`]: rxE(S.rx[id]?.[cfg.me]) === e ? null : { e, t: Date.now() } }); },
   comments: b => openComments(b.dataset.id),
   photo: b => openPhoto(b.dataset.id),
   logmenu: b => {
@@ -1333,12 +1409,12 @@ const ACT = {
     };
   },
   ratespot: b => openLogForm({ spotId: b.dataset.id }),
-  wishspot: async b => { if (await commit({ ['wishes/' + newId()]: { o: cfg.me, by: cfg.me, s: b.dataset.id, t: Date.now(), in: { [cfg.me]: true } } })) toast('Steht auf deiner Wishlist.'); },
+  wishspot: async b => { if (await commit({ ['wishes/' + newId()]: { o: cfg.me, by: cfg.me, s: b.dataset.id, t: Date.now(), in: { [cfg.me]: Date.now() } } })) toast('Steht auf deiner Wishlist.'); },
   spotdel: async b => { if (await ask('Ort wirklich löschen?')) commit({ ['spots/' + b.dataset.id]: null }); },
   mapmode: b => { ui.mapMode = b.dataset.m; renderAll(); },
   locate: () => showMe(true),
   wishadd: b => openWishForm(S.people[b.dataset.id] ? b.dataset.id : cfg.me),
-  wishin: b => { const id = b.dataset.id; if (S.wishes[id]) commit({ [`wishes/${id}/in/${cfg.me}`]: S.wishes[id].in?.[cfg.me] ? null : true }); },
+  wishin: b => { const id = b.dataset.id; if (S.wishes[id]) commit({ [`wishes/${id}/in/${cfg.me}`]: S.wishes[id].in?.[cfg.me] ? null : Date.now() }); },
   wishdone: b => { const w = S.wishes[b.dataset.id]; if (w) openLogForm({ spotId: w.s, wishId: b.dataset.id }); },
   wishdel: async b => { if (await ask('Wunsch löschen?')) commit({ ['wishes/' + b.dataset.id]: null }); },
   cmdel: b => commit({ [`cm/${b.dataset.id}/${b.dataset.c}`]: null }),
@@ -1486,17 +1562,19 @@ async function boot() {
   cfg.crew = cfg.local ? 'lokal' : 'alle';          // ein gemeinsamer Raum für alle, die die App haben
   if (typeof L === 'undefined') return screen(`<span class="brand">Chillcheck</span><p class="lead">Die Karte konnte nicht geladen werden. Prüf dein Netz und lad die Seite neu.</p><button class="btn primary" onclick="location.reload()">Neu laden</button>`);
   be = cfg.local ? localBackend(cfg.crew) : remoteBackend(cfg.db);
-  if (PREVIEW && cfg.local && (await be.get('d/meta'))?.v !== 3) {          // Beispieldaten, klar als Beispiel markiert
+  if (PREVIEW && cfg.local && (await be.get('d/meta'))?.v !== 4) {          // Beispieldaten, klar als Beispiel markiert
     for (const x of ['cb.local.lokal', 'cb.me.lokal', 'cb.view.lokal']) LS.del(x);
     const t = Date.now(), k = 'beispielkaan', m = 'beispielmert', H = 3600000;
-    await be.patch({ meta: { v: 3 },
+    await be.patch({ meta: { v: 4 },
       ['people/' + k]: { n: 'Kaan (Beispiel)', av: 'a8', bio: 'Beispiel-Profil. Immer hungrig, nie pünktlich.', t }, ['people/' + m]: { n: 'Mert (Beispiel)', av: 'a4', bio: 'Beispiel-Profil. Testet jeden Supermarkt.', t },
-      'spots/bsp1': { n: 'Dönerbude am Bahnhof (Beispiel)', la: 51.4779, lo: 7.2169, by: k, t },
+      'spots/bsp1': { n: 'Dönerbude am Bahnhof (Beispiel)', la: 51.4779, lo: 7.2169, by: k, t, k: 'resto' },
+      'spots/bsp4': { n: 'Kiosk am Park (Beispiel)', la: 51.4835, lo: 7.2095, by: m, t, k: 'kiosk' },
+      'logs/bsp3': { s: 'bsp4', by: m, d: today(), st: 9, r: 'Beispiel-Beitrag: Hat alles, auch um drei Uhr nachts.', t: t - 5 * H },
       'spots/bsp2': { n: 'Minigolf am See (Beispiel)', la: 51.4902, lo: 7.2301, by: k, t },
       'spots/bsp3': { n: 'Supermarkt am Markt (Beispiel)', la: 51.4712, lo: 7.2388, by: m, t, k: 'markt' },
-      'logs/bsp1': { s: 'bsp1', by: k, d: today(), st: 8, r: 'Beispiel-Beitrag: Dürüm stark, Sitzplätze knapp.', w: { [m]: true }, t: t - H },
+      'logs/bsp1': { s: 'bsp1', by: k, d: today(), st: 8, h: 'Dürüm-Donnerstag', r: 'Beispiel-Beitrag: Dürüm stark, Sitzplätze knapp.', w: { [m]: true }, t: t - H },
       'logs/bsp2': { s: 'bsp3', by: m, d: today(), st: 5, r: 'Beispiel-Beitrag: Auswahl okay, Pfandautomat schon wieder kaputt.', t: t - 3 * H },
-      'cm/bsp1/c1': { by: m, x: 'Nächstes Mal zahlst du.', t: t - H / 2 }, 'rx/bsp1': { [m]: '🔥' },
+      'cm/bsp1/c1': { by: m, x: 'Nächstes Mal zahlst du.', t: t - H / 2 }, 'rx/bsp1': { [m]: { e: '🔥', t: t - H / 3 } },
       'wishes/bsp1': { o: k, by: k, x: 'Minigolf und danach Döner', s: 'bsp2', in: { [k]: true, [m]: true }, t: t - 2 * H } });
   }
   let cached = false;
