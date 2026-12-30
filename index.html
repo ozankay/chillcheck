@@ -214,6 +214,8 @@ a.btn{text-decoration:none}
 
 /* Profil */
 .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:12px}
+.notice{display:block;width:100%;margin-top:18px;padding:12px 14px;border-left:2px solid var(--yellow);background:var(--fill);font-size:14px;line-height:1.45}
+.onbpart{display:flex;flex-direction:column;gap:24px}
 .pname{font-size:46px;margin-top:16px;overflow-wrap:anywhere}
 .pbio{margin-top:8px;max-width:40ch;overflow-wrap:anywhere}
 .seg.line{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-top:26px}
@@ -266,7 +268,7 @@ pre.code{white-space:pre;overflow-x:auto;overflow-wrap:normal;margin:0;font-size
 .lbl{color:var(--muted)}
 .hint{font-size:13px;color:var(--muted)}
 .hint button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-input[type=text],input[type=search],input[type=date],input[type=url],input:not([type]){width:100%;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:9px 0;font-size:17px;min-height:46px;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=search],input[type=date],input[type=url],input[type=password],input:not([type]){width:100%;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:9px 0;font-size:17px;min-height:46px;-webkit-appearance:none;appearance:none}
 textarea{width:100%;background:none;border:1px solid var(--rule);border-radius:4px;padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical;margin-top:4px}
 input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 ::placeholder{color:var(--muted);opacity:.8}
@@ -1004,6 +1006,21 @@ function openWishForm(owner) {
 }
 
 /* ---------- Profil ---------- */
+/* Wieder anmelden: Name + PIN. Gespeichert wird nur ein Prüfwert der PIN, nie die PIN selbst. */
+const pinOk = v => /^\d{4,8}$/.test(v);
+async function pinHash(id, pin) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`chillcheck:${id}:${pin}`)); return Array.from(new Uint8Array(b), x => x.toString(16).padStart(2, '0')).join(''); }
+const canPin = () => !cfg.local && !!(window.crypto && crypto.subtle);
+const hasPin = id => /^[0-9a-f]{64}$/.test(S.people[id]?.pk || '');
+const nameTaken = (n, except) => Object.keys(S.people).some(u => u !== except && P(u).n.trim().toLowerCase() === n.trim().toLowerCase());
+/* Profil auf dem Gerät merken: im Browser-Speicher und zusätzlich als Cookie, falls eins von beiden verloren geht */
+const ckName = () => 'cbme_' + cfg.crew, ckPath = () => location.pathname.replace(/[^/]*$/, '') || '/';
+function saveMe(id) { LS.set('cb.me.' + cfg.crew, id); try { document.cookie = `${ckName()}=${id}; max-age=31536000; path=${ckPath()}; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; } catch { } }
+function loadMe() {
+  const a = LS.get('cb.me.' + cfg.crew); if (okId(a)) return a;
+  try { const m = document.cookie.match(new RegExp('(?:^|; )' + ckName() + '=([\\w-]+)')); if (m && okId(m[1])) { LS.set('cb.me.' + cfg.crew, m[1]); return m[1]; } } catch { }
+  return '';
+}
+function clearMe() { LS.del('cb.me.' + cfg.crew); try { document.cookie = `${ckName()}=; max-age=0; path=${ckPath()}`; } catch { } }
 function profileFields(p) {
   const cur = p?.img ? '' : (AV[p?.av] ? p.av : p ? '' : 'a1');
   return `<div class="field"><span class="lbl">Profilbild</span>
@@ -1012,7 +1029,8 @@ function profileFields(p) {
       <div class="avgrid" role="radiogroup" aria-label="Vorgefertigte Profilbilder">${Object.keys(AV).map(k => `<input class="vh" type="radio" name="pf-av" id="pf-${k}" value="${k}" ${cur === k ? 'checked' : ''}><label for="pf-${k}">${avatarOf({ av: k }, 46)}<span class="vh">Profilbild ${k.slice(1)}</span></label>`).join('')}</div>
     </div>
     <div class="field"><label class="lbl" for="pf-n">Name</label><input id="pf-n" type="text" maxlength="20" autocomplete="nickname" value="${esc(p?.n || '')}" placeholder="Wie nennen dich alle?"></div>
-    <div class="field"><label class="lbl" for="pf-bio">Über dich</label><input id="pf-bio" type="text" maxlength="90" autocomplete="off" value="${esc(p?.bio || '')}" placeholder="Ein Satz, der unter deinem Namen steht"></div>`;
+    <div class="field"><label class="lbl" for="pf-bio">Über dich</label><input id="pf-bio" type="text" maxlength="90" autocomplete="off" value="${esc(p?.bio || '')}" placeholder="Ein Satz, der unter deinem Namen steht"></div>
+    ${canPin() ? `<div class="field"><label class="lbl" for="pf-pin">${p ? (hasPin(cfg.me) ? 'PIN ändern' : 'PIN festlegen') : 'PIN'}</label><input id="pf-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off" placeholder="${p && hasPin(cfg.me) ? 'leer lassen, dann bleibt sie' : '4 bis 8 Ziffern'}"><p class="hint">Mit Name und PIN kommst du auf jedem Gerät wieder in dein Profil. Nimm keine PIN, die du woanders benutzt.</p></div>` : ''}`;
 }
 async function faceShrink(file) {
   const url = URL.createObjectURL(file);
@@ -1023,7 +1041,7 @@ async function faceShrink(file) {
     return c.toDataURL('image/jpeg', .8);
   } finally { URL.revokeObjectURL(url); }
 }
-/* Verdrahtet die Profilfelder und gibt eine Funktion zurück, die das fertige Profil liest. */
+/* Verdrahtet die Profilfelder und gibt eine Funktion zurück, die das fertige Profil (und die eingetippte PIN) liest. */
 function wireProfile(root, p) {
   let img = p?.img || '';
   const prev = $('#pf-prev', root), picked = () => $('input[name=pf-av]:checked', root)?.value || '';
@@ -1042,16 +1060,20 @@ function wireProfile(root, p) {
     const o = { n: $('#pf-n', root).value.trim().slice(0, 20) }, bio = $('#pf-bio', root).value.trim().slice(0, 90);
     if (bio) o.bio = bio;
     if (img) o.img = img; else if (AV[picked()]) o.av = picked();
-    return o;
+    return { p: o, pin: ($('#pf-pin', root)?.value || '').trim() };
   };
 }
 function openProfileEdit() {
   const sh = openSheet({ title: 'Profil bearbeiten', full: true, sticky: true }), cur = S.people[cfg.me] || {};
-  sh.body.innerHTML = `<form class="form" novalidate>${profileFields(P(cfg.me))}<button class="btn primary block" type="submit">Speichern</button></form>`;
-  const read = wireProfile(sh.body, P(cfg.me));
+  sh.body.innerHTML = `<form class="form" novalidate>${profileFields(P(cfg.me))}<p class="err" id="pe-err" role="alert" hidden></p><button class="btn primary block" type="submit">Speichern</button></form>`;
+  const read = wireProfile(sh.body, P(cfg.me)), err = $('#pe-err', sh.body), fail = m => { err.textContent = m; err.hidden = false; };
   $('form', sh.body).addEventListener('submit', async e => {
-    e.preventDefault(); const p = read(); if (!p.n) return $('#pf-n', sh.body).focus();
-    if (await commit({ ['people/' + cfg.me]: { ...p, t: cur.t || Date.now() } })) { sh.close(); toast('Profil gespeichert.'); }
+    e.preventDefault(); err.hidden = true; const { p, pin } = read(); if (!p.n) return $('#pf-n', sh.body).focus();
+    if (nameTaken(p.n, cfg.me)) return fail('Den Namen hat schon jemand. Nimm einen anderen.');
+    if (pin && !pinOk(pin)) return fail('Die PIN braucht 4 bis 8 Ziffern.');
+    const doc = { ...p, t: cur.t || Date.now() };
+    if (pin) doc.pk = await pinHash(cfg.me, pin); else if (hasPin(cfg.me)) doc.pk = cur.pk;
+    if (await commit({ ['people/' + cfg.me]: doc })) { sh.close(); toast(pin ? 'Profil und PIN gespeichert.' : 'Profil gespeichert.'); }
   });
 }
 function inviteLink() {
@@ -1062,6 +1084,7 @@ function inviteLink() {
 function profileHead(uid, own) {
   const p = P(uid), st = personStats(uid);
   return `<div class="phead">${avatar(uid, 84)}${own ? `<button class="btn ghost small" data-act="profile">${ic('edit')}Bearbeiten</button>` : ''}</div>
+    ${own && canPin() && !hasPin(uid) ? `<button class="notice" data-act="profile"><b>Noch keine PIN.</b> Leg eine fest, sonst kommst du nach einem Geräte- oder Browserwechsel nicht mehr in dein Profil.</button>` : ''}
     <h2 class="pname">${esc(p.n)}</h2>
     ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : own ? '<p class="pbio muted">Noch keine Beschreibung. Tipp auf „Bearbeiten“.</p>' : ''}
     <div class="statrow"><div class="stat"><b>${st.n}</b><span>${st.n === 1 ? 'Beitrag' : 'Beiträge'}</span></div><div class="stat"><b>${st.n ? num(st.avg) : '–'}</b><span>Schnitt</span></div><div class="stat"><b class="txt">${esc(S.spots[st.fav]?.n || '–')}</b><span>Lieblingsort</span></div></div>`;
@@ -1208,7 +1231,7 @@ function renderProfile() {
     ${PREVIEW ? `<div class="box"><p>Das hier ist die Vorschau: Alles bleibt nur auf diesem Gerät. In der Online-Version steht hier der Link, mit dem jeder sofort dabei ist.</p></div>`
       : cfg.local ? `<div class="box"><p>Du bist im Demo-Modus. Alles bleibt nur auf diesem Gerät. Damit alle vernetzt sind, brauchst du die Firebase-Datenbank.</p><div class="rowbtns"><button class="btn primary small" data-act="setupfb">Firebase einrichten</button></div><p class="hint">Demo-Beiträge ziehen nicht mit um.</p></div>`
       : `<div class="box"><p>Wer diesen Link öffnet, legt ein Profil an und ist sofort mit allen vernetzt.</p><div class="code">${esc(inviteLink())}</div><div class="rowbtns"><button class="btn primary small" data-act="copyinvite">Link kopieren</button>${navigator.share ? '<button class="btn ghost small" data-act="shareinvite">Teilen</button>' : ''}</div></div>`}
-    ${cfg.local ? '' : `<h3 class="sec">Neues Handy</h3><div class="box"><p>Mit deinem Profil-Code machst du auf einem anderen Gerät mit demselben Profil weiter. Behalt ihn für dich.</p><div class="code">${esc(cfg.me)}</div><div class="rowbtns"><button class="btn ghost small" data-act="copycode">Code kopieren</button></div></div>`}
+    ${cfg.local ? '' : `<h3 class="sec">Wieder anmelden</h3><div class="box"><p>${hasPin(cfg.me) ? 'Auf einem anderen Gerät oder Browser meldest du dich mit deinem Namen und deiner PIN an.' : 'Leg über „Bearbeiten“ eine PIN fest. Dann meldest du dich überall mit Name und PIN an.'} Der Profil-Code geht als Ersatz auch. Behalt ihn für dich.</p><div class="code">${esc(cfg.me)}</div><div class="rowbtns"><button class="btn ghost small" data-act="copycode">Code kopieren</button></div></div>`}
     <h3 class="sec">Dieses Gerät</h3>
     <div class="rowbtns"><button class="btn ghost small danger" data-act="leave">${PREVIEW ? 'Vorschau zurücksetzen' : 'Abmelden'}</button></div>
     <p class="hint" style="margin-top:16px">${cfg.local ? 'Speicherort: nur dieses Gerät.' : 'Speicherort: ' + esc(cfg.db.replace(/^https?:\/\//, ''))}${PREVIEW ? '' : ' · Karte: OpenStreetMap'}</p>`;
@@ -1324,8 +1347,8 @@ const ACT = {
   shareinvite: () => navigator.share({ title: 'Chillcheck', text: 'Komm zu Chillcheck:', url: inviteLink() }).catch(() => { }),
   copycode: () => copy(cfg.me, 'Profil-Code kopiert.'),
   leave: async () => {
-    if (PREVIEW) { if (!(await ask('Vorschau zurücksetzen? Alle Einträge hier werden gelöscht.', 'Zurücksetzen'))) return; for (const k of ['cb.local.lokal', 'cb.me.lokal', 'cb.view.lokal']) LS.del(k); return boot(); }
-    if (!(await ask('Auf diesem Gerät abmelden? Deine Beiträge bleiben stehen.', 'Abmelden'))) return; LS.del('cb.me.' + cfg.crew); if (cfg.local) LS.del('cb.mode'); location.reload();
+    if (PREVIEW) { if (!(await ask('Vorschau zurücksetzen? Alle Einträge hier werden gelöscht.', 'Zurücksetzen'))) return; for (const k of ['cb.local.lokal', 'cb.me.lokal', 'cb.view.lokal']) LS.del(k); clearMe(); return boot(); }
+    if (!(await ask(canPin() && !hasPin(cfg.me) ? 'Du hast noch keine PIN. Ohne PIN oder Profil-Code kommst du nach dem Abmelden nicht mehr in dieses Profil. Trotzdem abmelden?' : 'Auf diesem Gerät abmelden? Dein Profil bleibt, mit Name und PIN kommst du wieder rein.', 'Abmelden'))) return; clearMe(); if (cfg.local) LS.del('cb.mode'); location.reload();
   },
   setupfb: () => { LS.del('cb.mode'); location.reload(); }
 };
@@ -1397,24 +1420,52 @@ function screenSetup() {
 function screenProfile() {
   return new Promise(res => {
     const el = screen(`<span class="brand">Chillcheck</span>
-      <h1>Leg dein Profil an.</h1>
-      <p class="lead">Name, Bild und ein Satz über dich. Danach bist du mit allen vernetzt, die die App haben.</p>
-      <form class="form" id="pf-form" novalidate>${profileFields()}<p class="err" id="pf-err" role="alert" hidden></p><button class="btn primary block" type="submit">Los geht\u2019s</button></form>
-      ${cfg.local ? '' : `<div class="or">schon ein Profil?</div>
-      <form class="form" id="pf-code" novalidate>
-        <div class="field"><label class="lbl" for="pf-k">Profil-Code vom alten Gerät</label><input id="pf-k" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-        <button class="btn ghost block" type="submit">Profil übernehmen</button>
-      </form>`}`);
-    const err = $('#pf-err', el), read = wireProfile($('#pf-form', el));
+      ${cfg.local ? '' : `<div class="seg line" role="group" aria-label="Neu oder schon dabei" style="margin-top:0"><button type="button" class="on" data-sp="new">Neu hier</button><button type="button" data-sp="in">Anmelden</button></div>`}
+      <div id="sp-new" class="onbpart">
+        <h1>Leg dein Profil an.</h1>
+        <p class="lead">Name, Bild und ein Satz über dich. Danach bist du mit allen vernetzt, die die App haben.</p>
+        <form class="form" id="pf-form" novalidate>${profileFields()}<p class="err" id="pf-err" role="alert" hidden></p><button class="btn primary block" type="submit">Los geht\u2019s</button></form>
+      </div>
+      ${cfg.local ? '' : `<div id="sp-in" class="onbpart" hidden>
+        <h1>Willkommen zurück.</h1>
+        <p class="lead">Melde dich mit deinem Namen und deiner PIN an. Dein Profil und deine Beiträge sind noch da.</p>
+        <form class="form" id="li-form" novalidate>
+          <div class="field"><label class="lbl" for="li-n">Name</label><input id="li-n" type="text" maxlength="20" autocomplete="nickname" autocapitalize="off"></div>
+          <div class="field"><label class="lbl" for="li-pin">PIN</label><input id="li-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off"></div>
+          <p class="err" id="li-err" role="alert" hidden></p>
+          <button class="btn primary block" type="submit">Anmelden</button>
+        </form>
+        <div class="or">keine PIN?</div>
+        <form class="form" id="pf-code" novalidate>
+          <div class="field"><label class="lbl" for="pf-k">Profil-Code</label><input id="pf-k" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="hint">Steht im Profil unter „Mehr“ auf dem Gerät, auf dem du noch drin bist.</p></div>
+          <p class="err" id="pc-err" role="alert" hidden></p>
+          <button class="btn ghost block" type="submit">Mit Code anmelden</button>
+        </form>
+      </div>`}`);
+    el.addEventListener('click', e => { const b = e.target.closest('[data-sp]'); if (!b) return; el.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b)); $('#sp-new', el).hidden = b.dataset.sp !== 'new'; $('#sp-in', el).hidden = b.dataset.sp !== 'in'; el.scrollTop = 0; });
+    const err = $('#pf-err', el), read = wireProfile($('#pf-form', el)), fail = (e2, m) => { e2.textContent = m; e2.hidden = false; };
+    el.addEventListener('input', () => el.querySelectorAll('.err').forEach(x => { x.hidden = true; }));
     $('#pf-form', el).addEventListener('submit', async e => {
-      e.preventDefault(); err.hidden = true; const p = read(); if (!p.n) return $('#pf-n', el).focus();
+      e.preventDefault(); err.hidden = true; const { p, pin } = read(); if (!p.n) return $('#pf-n', el).focus();
+      if (nameTaken(p.n)) return fail(err, cfg.local ? 'Den Namen gibt\u2019s schon.' : 'Den Namen gibt\u2019s schon. Wenn du das bist: oben auf „Anmelden“.');
+      if (canPin() && !pinOk(pin)) { $('#pf-pin', el).focus(); return fail(err, 'Leg eine PIN mit 4 bis 8 Ziffern fest. Damit kommst du später wieder in dein Profil.'); }
       const id = rid(14), doc = { ...p, t: Date.now() };
-      try { await be.patch({ ['people/' + id]: doc }); } catch (e2) { err.textContent = e2.status === 401 || e2.status === 403 ? 'Die Datenbank lässt nichts rein. Regeln prüfen.' : 'Hat nicht geklappt. Hast du Netz?'; err.hidden = false; return; }
+      if (canPin()) doc.pk = await pinHash(id, pin);
+      try { await be.patch({ ['people/' + id]: doc }); } catch (e2) { return fail(err, e2.status === 401 || e2.status === 403 ? 'Die Datenbank lässt nichts rein. Regeln prüfen.' : 'Hat nicht geklappt. Hast du Netz?'); }
       setAt(S, 'people/' + id, doc); res(id);
+    });
+    $('#li-form', el)?.addEventListener('submit', async e => {
+      e.preventDefault(); const le = $('#li-err', el); le.hidden = true;
+      const n = $('#li-n', el).value.trim().toLowerCase(), pin = $('#li-pin', el).value.trim(); if (!n) return $('#li-n', el).focus();
+      const cand = Object.keys(S.people).filter(u => okId(u) && P(u).n.trim().toLowerCase() === n);
+      if (!cand.length) return fail(le, 'Den Namen gibt\u2019s nicht. Schreibweise prüfen.');
+      if (!cand.some(hasPin)) return fail(le, 'Für dieses Profil ist noch keine PIN festgelegt. Dann geht es nur mit dem Profil-Code.');
+      for (const u of cand) if (hasPin(u) && await pinHash(u, pin) === S.people[u].pk) return res(u);
+      fail(le, 'Die PIN stimmt nicht.');
     });
     $('#pf-code', el)?.addEventListener('submit', e => {
       e.preventDefault(); const k = $('#pf-k', el).value.trim();
-      if (okId(k) && S.people[k]) res(k); else { err.textContent = 'Den Code kennt die App nicht.'; err.hidden = false; }
+      if (okId(k) && S.people[k]) res(k); else fail($('#pc-err', el), 'Den Code kennt die App nicht.');
     });
   });
 }
@@ -1461,11 +1512,13 @@ async function boot() {
   });
   if (first === 'denied') return screen(`<span class="brand">Chillcheck</span><h1>Die Datenbank lässt dich nicht rein.</h1><p class="lead">Wahrscheinlich fehlen die neuen Regeln oder der Link ist kaputt.</p><button class="btn primary" id="rs">Neu einrichten</button>`).querySelector('#rs').addEventListener('click', () => { LS.del('cb.db'); boot(); });
   if (first === 'timeout' && !cached) return screen(`<span class="brand">Chillcheck</span><h1>Keine Verbindung.</h1><p class="lead">Die Datenbank antwortet nicht. Prüf dein Netz.</p><button class="btn primary" onclick="location.reload()">Nochmal versuchen</button>`);
-  cfg.me = LS.get('cb.me.' + cfg.crew) || '';
+  cfg.me = loadMe();
   let fresh = false;
-  if (!okId(cfg.me) || !S.people[cfg.me]) { cfg.me = await screenProfile(); LS.set('cb.me.' + cfg.crew, cfg.me); fresh = true; }
+  if (!okId(cfg.me) || !S.people[cfg.me]) { cfg.me = await screenProfile(); fresh = true; }
+  saveMe(cfg.me);
   saveCacheSoon();
   shell();
+  try { if (canPin() && !hasPin(cfg.me) && !sessionStorage.getItem('cb.pinhint')) { sessionStorage.setItem('cb.pinhint', '1'); setTimeout(() => toast('Tipp: Leg im Profil eine PIN fest, dann kommst du überall wieder rein.'), 1500); } } catch { }
   try { if (sessionStorage.getItem('cb.askloc')) { sessionStorage.removeItem('cb.askloc'); switchTab('map'); showMe(true); } } catch { }
   if (PREVIEW && fresh && S.people.beispielkaan) commit({ 'wishes/bsp2': { o: cfg.me, by: 'beispielkaan', x: 'Beispiel-Vorschlag: Samstag grillen am See', in: { beispielkaan: true }, t: Date.now() - 600000 } });
 }
