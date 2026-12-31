@@ -38,6 +38,7 @@
 html,body{height:100%;overflow:hidden}
 @supports(height:100dvh){html,body{height:100dvh}}
 html.vv,html.vv body{height:var(--vvh)}
+.kbpad{padding-bottom:62vh!important}
 body{position:fixed;top:0;left:0;right:0}
 body{margin:0;background:var(--sunk);color:var(--ink);font:400 15.5px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
@@ -476,30 +477,49 @@ const DB_URL = 'https://chillmaps-57a4a-default-rtdb.europe-west1.firebasedataba
 /* Vorschau-Modus: läuft ohne Firebase, ohne Kartenkacheln und ohne GPS (für die Vorschau in Claude). */
 const PREVIEW = false;
 /* Stand der Datei: bei jeder neuen Fassung hochzählen. Die App prüft damit selbst, ob online schon eine neuere liegt. */
-const VERSION = 18; const VERSION_DATE = '31.12.2026', VERSION_NEW = 'Doppeltipp gibt ein Herz, Namen führen zum Profil, Lieblingsspot wählbar, kein abgeschnittener Bildschirm mehr nach dem Tippen';
+const VERSION = 19; const VERSION_DATE = '31.12.2026', VERSION_NEW = 'Zweiter Anlauf gegen den abgeschnittenen Bildschirm nach dem Tippen (iPhone)';
 
 const app = document.getElementById('app');
-/* Tastatur am Handy: Die App ist immer genau so hoch wie der sichtbare Bereich. Schiebt das iPhone die Seite beim Tippen nach oben
-   und lässt sie nach dem Schließen der Tastatur so stehen, holen wir sie zurück. Sonst bleibt unten ein leerer Streifen. */
+/* Tastatur am Handy. Das iPhone schiebt beim Tippen die ganze Seite nach oben, um das Eingabefeld zu zeigen, und lässt sie
+   (als App vom Home-Bildschirm) nach dem Schließen der Tastatur oft so stehen: oben fehlt ein Stück, unten bleibt ein leerer Streifen.
+   Dagegen drei Dinge: 1. Das Feld wird schon beim Antippen nach oben geholt, dann muss das iPhone nichts schieben.
+   2. Die App ist immer so hoch wie der sichtbare Bereich und sitzt genau darin. 3. Ist kein Feld mehr aktiv, wird die Seite zurückgesetzt. */
 const vv = window.visualViewport;
+const isField = el => !!el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' && !/^(checkbox|radio|file|button|submit|range|color|date|datetime-local|time)$/.test(el.type));
 function fitViewport() {
   if (vv && Math.abs(vv.scale - 1) > .01) return;                       // herangezoomt: nichts anfassen
   const h = Math.round(vv ? vv.height : window.innerHeight); if (!h) return;
   document.documentElement.style.setProperty('--vvh', h + 'px'); document.documentElement.classList.add('vv');
-  if (window.scrollY || window.scrollX || (vv && (vv.offsetTop || vv.offsetLeft))) window.scrollTo(0, 0);
+  document.body.style.top = (vv ? Math.max(0, Math.round(vv.offsetTop)) : 0) + 'px';
+}
+function resetScroll() {
+  if (isField(document.activeElement)) return;
+  for (const x of document.querySelectorAll('.kbpad')) x.classList.remove('kbpad');
+  const de = document.documentElement;
+  try { de.style.minHeight = 'calc(100% + 2px)'; window.scrollTo(0, 1); window.scrollTo(0, 0); de.scrollTop = 0; document.body.scrollTop = 0; } catch { }
+  de.style.minHeight = ''; fitViewport();
+}
+function prePosition(el, force) {
+  if (!isField(el) || !(force || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches)) return;
+  const sc = el.closest('.sheet-body,.cm-scroll,.view,.onb'); if (!sc || el.closest('.cm-form')) return;
+  const H = window.innerHeight, r = el.getBoundingClientRect();
+  if (r.top <= H * .3) return;                                          // steht schon weit genug oben
+  sc.classList.add('kbpad'); sc.scrollTop += r.top - Math.round(H * .18);
 }
 let fitT = 0;
 function fitSoon() {
   fitViewport(); clearTimeout(fitT);
   fitT = setTimeout(() => {
     fitViewport(); try { M?.invalidateSize(); } catch { }
-    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.scrollIntoView({ block: 'nearest' });
+    const a = document.activeElement; if (isField(a)) a.scrollIntoView({ block: 'nearest' }); else resetScroll();
   }, 140);
 }
 if (vv) { vv.addEventListener('resize', fitSoon); vv.addEventListener('scroll', fitSoon); }
 window.addEventListener('resize', fitSoon); window.addEventListener('orientationchange', fitSoon);
-document.addEventListener('focusin', () => setTimeout(fitSoon, 320));
-document.addEventListener('focusout', () => setTimeout(fitSoon, 180));
+document.addEventListener('focusin', e => { prePosition(e.target); setTimeout(fitSoon, 320); setTimeout(fitSoon, 750); });
+document.addEventListener('focusout', () => { for (const ms of [60, 350, 800]) setTimeout(() => { if (!isField(document.activeElement)) { resetScroll(); fitSoon(); } }, ms); });
+document.addEventListener('touchend', () => { if (!isField(document.activeElement) && (window.scrollY > 0 || (vv && vv.offsetTop > 1))) resetScroll(); }, { passive: true, capture: true });
+const diagText = () => `Anzeige ${window.innerWidth} × ${window.innerHeight} · sichtbar ${vv ? Math.round(vv.height) : '?'} · versetzt ${vv ? Math.round(vv.offsetTop) : '?'} · gescrollt ${Math.round(window.scrollY)} · ${navigator.standalone || matchMedia('(display-mode: standalone)').matches ? 'vom Home-Bildschirm' : 'im Browser'}`;
 fitViewport();
 document.documentElement.classList.toggle('preview', PREVIEW);
 const $ = (s, r = document) => r.querySelector(s);
@@ -1134,10 +1154,14 @@ const autoMusicSoon = () => { if (!autoRaf) autoRaf = requestAnimationFrame(() =
 function autoMusic() {
   if (ui.tab !== 'feed' || sheets.length || document.hidden) return;
   const sc = $('#v-feed'); if (!sc) return;
-  const vr = sc.getBoundingClientRect(), mid = (vr.top + vr.bottom) / 2, vis = new Map();
-  for (const el of sc.querySelectorAll('#feed-list .music')) { const r = el.getBoundingClientRect(); if (r.height && r.top >= vr.top && r.bottom <= vr.bottom) vis.set(el.dataset.mk, Math.abs((r.top + r.bottom) / 2 - mid)); }
-  if (player.key.startsWith('log:') && !vis.has(player.key)) musicStop();           // aus dem Bild gescrollt
-  if (player.skip && !vis.has(player.skip)) player.skip = '';
+  const vr = sc.getBoundingClientRect(), mid = (vr.top + vr.bottom) / 2, vis = new Map(), part = new Set();
+  for (const el of sc.querySelectorAll('#feed-list .music')) {
+    const r = el.getBoundingClientRect(), ar = el.closest('article')?.getBoundingClientRect();
+    if (ar && ar.bottom > vr.top + 24 && ar.top < vr.bottom - 24) part.add(el.dataset.mk);                      // Beitrag noch teilweise im Bild
+    if (r.height && r.top >= vr.top && r.bottom <= vr.bottom) vis.set(el.dataset.mk, Math.abs((r.top + r.bottom) / 2 - mid));   // Musikzeile ganz im Bild
+  }
+  if (player.key.startsWith('log:') && !part.has(player.key)) musicStop();          // läuft weiter, solange der Beitrag zu sehen ist (auch beim Kommentieren)
+  if (player.skip && !part.has(player.skip)) player.skip = '';
   if (player.key || !player.unlocked || muted()) return;
   const best = [...vis].filter(([k]) => k !== player.skip).sort((a, b) => a[1] - b[1])[0];
   if (best) musicStart(best[0], true);
@@ -2017,7 +2041,7 @@ function renderProfile() {
     <div class="rowbtns"><button class="btn ghost small danger" data-act="leave">${PREVIEW ? 'Vorschau zurücksetzen' : 'Abmelden'}</button></div>
     <p class="hint" style="margin-top:16px">${cfg.local ? 'Speicherort: nur dieses Gerät.' : 'Speicherort: ' + esc(cfg.db.replace(/^https?:\/\//, ''))}${PREVIEW ? '' : ' · Karte: OpenStreetMap'}</p>
     <h3 class="sec">Version</h3>
-    <div class="box"><p id="ver"><b>Version ${VERSION}</b> vom ${VERSION_DATE}${newer ? `. Online liegt schon Version ${newer}.` : ''}</p><p class="hint">Neu: ${VERSION_NEW}</p>${PREVIEW ? '' : `<div class="rowbtns"><button class="btn ${newer ? 'primary' : 'ghost'} small" data-act="update">Neueste Version laden</button></div><p class="hint">Zeigt dein Handy noch einen alten Stand, holt der Knopf die Seite frisch von GitHub.</p>`}</div>`;
+    <div class="box"><p id="ver"><b>Version ${VERSION}</b> vom ${VERSION_DATE}${newer ? `. Online liegt schon Version ${newer}.` : ''}</p><p class="hint">Neu: ${VERSION_NEW}</p><button class="hint" id="diag" data-act="diag" style="text-align:left">${esc(diagText())}</button>${PREVIEW ? '' : `<div class="rowbtns"><button class="btn ${newer ? 'primary' : 'ghost'} small" data-act="update">Neueste Version laden</button></div><p class="hint">Zeigt dein Handy noch einen alten Stand, holt der Knopf die Seite frisch von GitHub.</p>`}</div>`;
   else { const posts = logsArr().filter(([, l]) => l.by === cfg.me); body = posts.length ? posts.map(([id, l]) => `<article class="post">${postBody(id, l)}</article>`).join('') : `<div class="empty"><p>Du hast noch nichts gepostet.</p><button class="btn primary" data-act="add">${ic('plus')}Ersten Beitrag posten</button></div>`; }
   if (setHTML(el, profileHead(cfg.me, true) +
     `<div class="seg line" role="group" aria-label="Bereich"><button class="${tab === 'posts' ? 'on' : ''}" data-act="metab" data-id="posts">Beiträge</button><button class="${tab === 'more' ? 'on' : ''}" data-act="metab" data-id="more">Mehr</button></div>` + body)) hydratePhotos(el);
@@ -2101,6 +2125,7 @@ const ACT = {
   feedwho: () => { ui.feedWho = ui.feedWho ? '' : 'fr'; renderAll(); },
   friends: b => openFriends(b.dataset.id),
   favpick: () => openFavPick(),
+  diag: b => { b.textContent = diagText(); },
   fradd: async b => {
     const u = b.dataset.id, st = frState(u); if (!S.people[u] || st === 'me') return;
     if (st === 'none' || st === 'got') { if (await commit({ [`fr/${cfg.me}/${u}`]: Date.now() })) toast(st === 'got' ? `Du und ${P(u).n} seid jetzt Freunde.` : `Geaddet. Addet ${P(u).n} zurück, seid ihr Freunde.`); }
