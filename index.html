@@ -35,8 +35,10 @@
 }}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 *{box-sizing:border-box}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden}
 @supports(height:100dvh){html,body{height:100dvh}}
+html.vv,html.vv body{height:var(--vvh)}
+body{position:fixed;top:0;left:0;right:0}
 body{margin:0;background:var(--sunk);color:var(--ink);font:400 15.5px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
@@ -130,7 +132,9 @@ a.btn{text-decoration:none}
 .tag .ic{width:13px;height:13px}
 
 /* Beiträge: Ort als Titel, sonst fast nichts */
-.post{padding:30px 0 24px;border-bottom:1px solid var(--line);min-width:0}
+.post{padding:30px 0 24px;border-bottom:1px solid var(--line);min-width:0;touch-action:manipulation}
+.heartpop{position:fixed;z-index:3000;margin:-34px 0 0 -34px;font-size:68px;line-height:1;pointer-events:none;animation:heartpop .8s ease-out forwards}
+@keyframes heartpop{0%{transform:scale(.2);opacity:0}22%{transform:scale(1.25);opacity:1}42%{transform:scale(1);opacity:1}100%{transform:scale(1.08) translateY(-34px);opacity:0}}
 #feed-list .post:first-child{padding-top:12px}
 .post:last-child{border-bottom:0}
 .eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;font-size:13px;color:var(--muted)}
@@ -310,6 +314,16 @@ button.stat{text-align:left;color:inherit}
 .mapview .poibtn.off{color:var(--muted)}
 .mapview .poihint{position:absolute;z-index:2;left:14px;bottom:30px;max-width:60%;padding:7px 12px;border-radius:99px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.12);font-size:12px;color:var(--muted)}
 .preview .poibtn,.preview .poihint{display:none!important}
+.nm{display:inline;padding:0;font:inherit;color:inherit;text-align:left}
+.nm.b{font-weight:600}
+.cm-main .nm.b{font-size:14px}
+.favrow{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+.favrow .favline{flex:1;min-width:0;width:auto;border-bottom:0}
+.favrow .icon-btn{margin-right:-8px}
+input[type=date],input[type=datetime-local]{text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.member[data-fav]>.ic{width:18px;height:18px;flex:none}
+.member[data-fav] .sym .ic{animation:none}
 .m-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
 .pacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .fr-friends.pill,.btn.fr-friends{background:var(--ink);color:var(--bg);box-shadow:none}
@@ -462,9 +476,31 @@ const DB_URL = 'https://chillmaps-57a4a-default-rtdb.europe-west1.firebasedataba
 /* Vorschau-Modus: läuft ohne Firebase, ohne Kartenkacheln und ohne GPS (für die Vorschau in Claude). */
 const PREVIEW = false;
 /* Stand der Datei: bei jeder neuen Fassung hochzählen. Die App prüft damit selbst, ob online schon eine neuere liegt. */
-const VERSION = 17; const VERSION_DATE = '31.12.2026', VERSION_NEW = 'Freunde adden, Feed nach Freunden filtern, eigene bewegte Symbole für Orte';
+const VERSION = 18; const VERSION_DATE = '31.12.2026', VERSION_NEW = 'Doppeltipp gibt ein Herz, Namen führen zum Profil, Lieblingsspot wählbar, kein abgeschnittener Bildschirm mehr nach dem Tippen';
 
 const app = document.getElementById('app');
+/* Tastatur am Handy: Die App ist immer genau so hoch wie der sichtbare Bereich. Schiebt das iPhone die Seite beim Tippen nach oben
+   und lässt sie nach dem Schließen der Tastatur so stehen, holen wir sie zurück. Sonst bleibt unten ein leerer Streifen. */
+const vv = window.visualViewport;
+function fitViewport() {
+  if (vv && Math.abs(vv.scale - 1) > .01) return;                       // herangezoomt: nichts anfassen
+  const h = Math.round(vv ? vv.height : window.innerHeight); if (!h) return;
+  document.documentElement.style.setProperty('--vvh', h + 'px'); document.documentElement.classList.add('vv');
+  if (window.scrollY || window.scrollX || (vv && (vv.offsetTop || vv.offsetLeft))) window.scrollTo(0, 0);
+}
+let fitT = 0;
+function fitSoon() {
+  fitViewport(); clearTimeout(fitT);
+  fitT = setTimeout(() => {
+    fitViewport(); try { M?.invalidateSize(); } catch { }
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.scrollIntoView({ block: 'nearest' });
+  }, 140);
+}
+if (vv) { vv.addEventListener('resize', fitSoon); vv.addEventListener('scroll', fitSoon); }
+window.addEventListener('resize', fitSoon); window.addEventListener('orientationchange', fitSoon);
+document.addEventListener('focusin', () => setTimeout(fitSoon, 320));
+document.addEventListener('focusout', () => setTimeout(fitSoon, 180));
+fitViewport();
 document.documentElement.classList.toggle('preview', PREVIEW);
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -678,6 +714,7 @@ function personStats(uid) {
   for (const [, l] of logsArr()) if (l.by === uid) { n++; sum += stOf(l); (by[l.s] ||= []).push(stOf(l)); }
   let fav = '', best = -1;
   for (const s in by) { const a = by[s].reduce((x, y) => x + y, 0) / by[s].length + by[s].length * .01; if (a > best && S.spots[s]) { best = a; fav = s; } }
+  const own = S.people[uid]?.fav; if (okId(own) && S.spots[own]) fav = own;          // selbst gewählt geht vor
   return { n, avg: n ? sum / n : 0, fav };
 }
 /* Freunde: fr/<ich>/<andere> = Zeitpunkt heißt „ich habe geaddet“. Freunde ist, wer sich gegenseitig geaddet hat. */
@@ -688,6 +725,23 @@ const frState = u => u === cfg.me ? 'me' : frOut(cfg.me, u) ? (frOut(u, cfg.me) 
 const frRequests = () => Object.keys(S.people).filter(u => okId(u) && frState(u) === 'got');
 const FR_LBL = { none: ['uplus', 'Adden'], got: ['uplus', 'Zurück adden'], sent: ['check', 'Angefragt'], friends: ['ucheck', 'Freunde'] };
 const frButton = (u, cls = 'btn ghost small') => { const st = frState(u); if (st === 'me') return ''; return `<button type="button" class="${cls} fr-${st}" data-act="fradd" data-id="${esc(u)}">${ic(FR_LBL[st][0])}${FR_LBL[st][1]}</button>`; };
+function openFavPick() {
+  const sh = openSheet({ title: 'Lieblingsspot', full: true });
+  sh.body.innerHTML = `<div class="search" style="margin-top:0">${ic('search')}<input id="fv-q" type="search" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="Ort suchen" aria-label="Ort suchen"></div><div id="fv-list"></div>`;
+  const qi = $('#fv-q', sh.body), list = $('#fv-list', sh.body);
+  sh.refresh = () => {
+    const q = qi.value.trim().toLowerCase(), cur = S.people[cfg.me]?.fav, mine = new Set(logsArr().filter(([, l]) => l.by === cfg.me).map(([, l]) => l.s));
+    const spots = Object.entries(S.spots).filter(([id, x]) => okId(id) && x && typeof x.n === 'string' && (!q || x.n.toLowerCase().includes(q))).sort((a, b) => (mine.has(b[0]) - mine.has(a[0])) || a[1].n.localeCompare(b[1].n));
+    const row = (id, name, sub, icon, on) => `<button class="member" data-fav="${esc(id)}" aria-pressed="${on}">${sym(icon, 40)}<span style="flex:1;min-width:0"><b>${esc(name)}</b><span class="sub">${sub}</span></span>${on ? ic('check') : ''}</button>`;
+    setHTML(list, (q ? '' : row('', 'Automatisch', 'Dein am besten bewerteter Ort', 'pin', !(okId(cur) && S.spots[cur]))) + spots.map(([id, x]) => row(id, x.n, (mine.has(id) ? 'Von dir bewertet · ' : '') + KINDS[kindOf(id)].one, spotIcon(id), cur === id)).join('') + (spots.length ? '' : `<p class="muted" style="padding:18px 0">${q ? 'Kein Ort gefunden.' : 'Noch keine Orte eingetragen.'}</p>`));
+  };
+  qi.addEventListener('input', sh.refresh);
+  sh.body.addEventListener('click', async e => {
+    const b = e.target.closest('[data-fav]'); if (!b) return; const id = b.dataset.fav;
+    if (await commit({ [`people/${cfg.me}/fav`]: id && S.spots[id] ? id : null })) { sh.close(); toast(id ? 'Lieblingsspot gesetzt.' : 'Lieblingsspot wird wieder automatisch bestimmt.'); }
+  });
+  sh.refresh();
+}
 function openFriends(uid) {
   if (!S.people[uid]) return;
   const sh = openSheet({ title: uid === cfg.me ? 'Deine Freunde' : 'Freunde von ' + P(uid).n, full: true });
@@ -799,10 +853,12 @@ function cmThread(lid) {
   for (const [id, c] of all) if (!used.has(id)) out.push([id, c, null]);
   return out;
 }
+/* Ein Name, der zum Profil führt */
+const who = (u, cls = 'nm') => `<button type="button" class="${cls}" data-act="who" data-id="${esc(u)}">${esc(P(u).n)}</button>`;
 const isPend = w => !w.done && !w.ok && w.by !== w.o;          // Vorschlag eines Freundes, noch nicht angenommen
 function postBody(id, l, compact) {
   const sp = S.spots[l.s], st = stOf(l), k = kindOf(l.s);
-  const withs = Object.keys(l.w && typeof l.w === 'object' ? l.w : {}).filter(u => S.people[u]).map(u => P(u).n);
+  const withs = Object.keys(l.w && typeof l.w === 'object' ? l.w : {}).filter(u => S.people[u]).map(u => who(u));
   const rx = S.rx[id] && typeof S.rx[id] === 'object' ? S.rx[id] : {};
   const counts = {}; for (const u in rx) { const e = rxE(rx[u]); if (RX.includes(e)) counts[e] = (counts[e] || 0) + 1; }
   const mine = rxE(rx[cfg.me]), cms = cmList(id), open = ui.rxOpen === id;
@@ -811,7 +867,7 @@ function postBody(id, l, compact) {
     const k2 = pKey(id, l.p), have = photoMem.get(k2), ar = Math.max(.75, Math.min(1.91, +l.ar || 1.33));
     photo = `<button class="ph" data-act="photo" data-id="${esc(id)}" data-lid="${esc(id)}" data-p="${esc(l.p)}" ${have ? 'data-ok="1"' : ''} style="--ar:${ar};${okImg(l.tn) ? `background-image:url(${l.tn})` : ''}" aria-label="Foto groß ansehen"><img alt="Foto zum Beitrag"${have ? ` src="${have}"` : ''}></button>`;
   }
-  return `<div class="eyebrow">${avatar(l.by, 22)}<button class="name" data-act="who" data-id="${esc(l.by)}">${esc(P(l.by).n)}</button><span>${esc(fmtDate(l.d))}${withs.length ? ' · mit ' + esc(withs.join(', ')) : ''}</span></div>
+  return `<div class="eyebrow">${avatar(l.by, 22)}<button class="name" data-act="who" data-id="${esc(l.by)}">${esc(P(l.by).n)}</button><span>${esc(fmtDate(l.d))}${withs.length ? ' · mit ' + withs.join(', ') : ''}</span></div>
     ${song ? musicLine('log:' + id, song) : ''}
     ${l.h ? `<h3 class="title${compact ? ' small' : ''}">${esc(l.h)}</h3>${compact ? '' : `<button class="where spotlink" data-act="spot" data-id="${esc(l.s)}">${ic(spotIcon(l.s))}${esc(sp?.n || 'Gelöschter Ort')}</button>`}`
       : compact ? '' : `<button class="title spotlink" data-act="spot" data-id="${esc(l.s)}">${esc(sp?.n || 'Gelöschter Ort')}</button>`}
@@ -825,7 +881,7 @@ function postBody(id, l, compact) {
       ${l.by === cfg.me ? `<button class="icon-btn" data-act="logmenu" data-id="${esc(id)}" aria-label="Beitrag bearbeiten oder löschen">${ic('dots')}</button>` : ''}
     </div>
     ${open ? `<div class="rxpick" role="group" aria-label="Reaktion wählen">${RX.map(e => `<button class="rx${mine === e ? ' mine' : ''}" data-act="react" data-id="${esc(id)}" data-e="${e}" aria-label="Mit ${e} reagieren">${e}</button>`).join('')}</div>` : ''}
-    ${compact || !cms.length ? '' : `<div class="cms">${cms.length > 2 ? `<button class="more" data-act="comments" data-id="${esc(id)}">Alle ${cms.length} Kommentare ansehen</button>` : ''}${cms.slice(-2).map(([, c]) => { const to = c.re && S.cm[id]?.[c.re]; return `<p class="cmline"><b>${esc(P(c.by).n)}</b> ${to ? `<span class="cm-to">${ic('reply')}${esc(P(to.by).n)}</span> ` : ''}${esc(c.x)}</p>`; }).join('')}</div>`}`;
+    ${compact || !cms.length ? '' : `<div class="cms">${cms.length > 2 ? `<button class="more" data-act="comments" data-id="${esc(id)}">Alle ${cms.length} Kommentare ansehen</button>` : ''}${cms.slice(-2).map(([, c]) => { const to = c.re && S.cm[id]?.[c.re]; return `<p class="cmline">${who(c.by, 'nm b')} ${to ? `<span class="cm-to">${ic('reply')}${who(to.by)}</span> ` : ''}${esc(c.x)}</p>`; }).join('')}</div>`}`;
 }
 /* ---------- Musik am Beitrag ----------
    Gespeichert wird nur ein Verweis (Titel, Artist, Adresse des 30-Sekunden-Ausschnitts bei Apple), keine Audiodatei. */
@@ -1468,12 +1524,12 @@ function openComments(lid) {
   sh.refresh = () => {
     const log = S.logs[lid]; if (!log) return sh.close();
     const rx = S.rx[lid] && typeof S.rx[lid] === 'object' ? S.rx[lid] : {}, by = {};
-    for (const u in rx) { const e = rxE(rx[u]); if (RX.includes(e) && S.people[u]) (by[e] ||= []).push(P(u).n); }
+    for (const u in rx) { const e = rxE(rx[u]); if (RX.includes(e) && S.people[u]) (by[e] ||= []).push(who(u)); }
     const cms = cmThread(lid);
     const atEnd = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 60;
     if (setHTML(sc, `<p class="muted" style="padding:2px 0 8px">${esc(P(log.by).n)} über <b>${esc(log.h || S.spots[log.s]?.n || 'einen Ort')}</b></p>
-      ${Object.keys(by).length ? `<div class="rxnames">${Object.entries(by).map(([e, ns]) => `<span>${e} ${esc(ns.join(', '))}</span>`).join('')}</div>` : ''}
-      ${cms.length ? cms.map(([id, c, to]) => `<div class="cm${to != null ? ' re' : ''}" data-cid="${esc(id)}">${avatar(c.by, to != null ? 24 : 30)}<div class="cm-main"><b>${esc(P(c.by).n)}</b><small>${esc(ago(c.t))}</small>${to != null ? `<span class="cm-to">${ic('reply')}Antwort an ${esc(P(to).n)}</span>` : ''}<p>${esc(c.x)}</p><button type="button" class="cm-re" data-re="${esc(id)}">Antworten</button></div>${c.by === cfg.me ? `<button class="icon-btn" data-act="cmdel" data-id="${esc(lid)}" data-c="${esc(id)}" aria-label="Kommentar löschen">${ic('trash')}</button>` : ''}</div>`).join('') : '<p class="muted" style="padding:18px 0">Noch kein Kommentar. Mach den Anfang.</p>'}`) && atEnd && !re) sc.scrollTop = sc.scrollHeight;
+      ${Object.keys(by).length ? `<div class="rxnames">${Object.entries(by).map(([e, ns]) => `<span>${e} ${ns.join(', ')}</span>`).join('')}</div>` : ''}
+      ${cms.length ? cms.map(([id, c, to]) => `<div class="cm${to != null ? ' re' : ''}" data-cid="${esc(id)}">${avatar(c.by, to != null ? 24 : 30)}<div class="cm-main">${who(c.by, 'nm b')}<small>${esc(ago(c.t))}</small>${to != null ? `<span class="cm-to">${ic('reply')}<span>Antwort an ${who(to)}</span></span>` : ''}<p>${esc(c.x)}</p><button type="button" class="cm-re" data-re="${esc(id)}">Antworten</button></div>${c.by === cfg.me ? `<button class="icon-btn" data-act="cmdel" data-id="${esc(lid)}" data-c="${esc(id)}" aria-label="Kommentar löschen">${ic('trash')}</button>` : ''}</div>`).join('') : '<p class="muted" style="padding:18px 0">Noch kein Kommentar. Mach den Anfang.</p>'}`) && atEnd && !re) sc.scrollTop = sc.scrollHeight;
     drawBar();
   };
   sh.refresh();
@@ -1665,7 +1721,7 @@ function openProfileEdit() {
     e.preventDefault(); err.hidden = true; const { p, pin } = read(); if (!p.n) return $('#pf-n', sh.body).focus();
     if (nameTaken(p.n, cfg.me)) return fail('Den Namen hat schon jemand. Nimm einen anderen.');
     if (pin && !pinOk(pin)) return fail('Die PIN braucht 4 bis 8 Ziffern.');
-    const doc = { ...p, t: cur.t || Date.now() };
+    const doc = { ...p, t: cur.t || Date.now() }; if (okId(cur.fav)) doc.fav = cur.fav;
     if (pin) doc.pk = await pinHash(cfg.me, pin); else if (hasPin(cfg.me)) doc.pk = cur.pk;
     if (await commit({ ['people/' + cfg.me]: doc })) { sh.close(); toast(pin ? 'Profil und PIN gespeichert.' : 'Profil gespeichert.'); }
   });
@@ -1727,7 +1783,8 @@ function profileHead(uid, own) {
     <h2 class="pname">${esc(p.n)}</h2>
     ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : own ? '<p class="pbio muted">Noch keine Beschreibung. Tipp auf „Bearbeiten“.</p>' : ''}
     <div class="statrow"><div class="stat"><b>${st.n}</b><span>${st.n === 1 ? 'Beitrag' : 'Beiträge'}</span></div><button class="stat" data-act="friends" data-id="${esc(uid)}" aria-label="${nfr} Freunde. Antippen für die Liste."><b>${nfr}</b><span>${nfr === 1 ? 'Freund' : 'Freunde'}</span></button><button class="stat" data-act="chill" data-id="${esc(uid)}" aria-label="Chill Level ${ch.lvl}, ${esc(ch.name)}. Antippen für Details."><b>${ch.lvl}</b><span>Chill Level</span><i class="lvlbar"><i style="width:${Math.round((ch.xp - ch.from) / (ch.to - ch.from) * 100)}%"></i></i></button></div>
-    ${S.spots[st.fav] ? `<button class="favline" data-act="spot" data-id="${esc(st.fav)}">${ic(spotIcon(st.fav))}<span>Lieblingsspot</span><b>${esc(S.spots[st.fav].n)}</b></button>` : ''}`;
+    ${S.spots[st.fav] ? `<div class="favrow"><button class="favline" data-act="spot" data-id="${esc(st.fav)}">${ic(spotIcon(st.fav))}<span>Lieblingsspot</span><b>${esc(S.spots[st.fav].n)}</b></button>${own ? `<button class="icon-btn" data-act="favpick" aria-label="Lieblingsspot ändern">${ic('edit')}</button>` : ''}</div>`
+      : own && Object.keys(S.spots).length ? `<div class="favrow"><button class="favline" data-act="favpick">${ic('pin')}<span>Lieblingsspot</span><b class="muted">Auswählen</b></button></div>` : ''}`;
 }
 function wishHTML(id, w, showOwner) {
   const ins = Object.keys(w.in && typeof w.in === 'object' ? w.in : {}).filter(u => S.people[u]), amIn = ins.includes(cfg.me);
@@ -1738,8 +1795,8 @@ function wishHTML(id, w, showOwner) {
     <div class="wish-top"><div>${w.x ? `<p class="wish-text">${esc(w.x)}</p>` : ''}${!w.x && !sp ? '<p class="wish-text muted">Ort gelöscht</p>' : ''}</div>${canDel && !(pend && mine) ? `<button class="icon-btn" data-act="wishdel" data-id="${esc(id)}" aria-label="Wunsch löschen">${ic('trash')}</button>` : ''}</div>
     ${sp ? `<button class="spotchip" data-act="spot" data-id="${esc(w.s)}">${ic(spotIcon(w.s))}${esc(sp.n)}</button>` : ''}
     ${at ? `<${canAt ? `button data-act="wishat" data-id="${esc(id)}" aria-label="Termin ändern: ${esc(fmtAt(at))}"` : 'p'} class="wish-at${soon ? ' soon' : ''}${past ? ' past' : ''}">${ic('cal')}<span>${esc(fmtAt(at))}${past ? ' · vorbei' : ''}</span></${canAt ? 'button' : 'p'}>` : ''}
-    <div class="wish-meta">${other ? `${avatar(w.by, 18)}Vorschlag von ${esc(w.by === cfg.me ? 'dir' : P(w.by).n)} · ` : ''}${esc(ago(w.t))}${w.done ? ' · erledigt' : pend ? (mine ? '' : ` · wartet auf ${esc(P(w.o).n)}`) : other ? ' · angenommen' : ''}</div>
-    ${ins.length && !w.done ? `<div class="wish-in"><span class="avs">${ins.slice(0, 6).map(u => avatar(u, 24)).join('')}</span><span>Dabei: ${esc(ins.map(u => u === cfg.me ? 'du' : P(u).n).join(', '))}</span></div>` : ''}
+    <div class="wish-meta">${other ? `${avatar(w.by, 18)}Vorschlag von ${w.by === cfg.me ? 'dir' : who(w.by)} · ` : ''}${esc(ago(w.t))}${w.done ? ' · erledigt' : pend ? (mine ? '' : ` · wartet auf ${esc(P(w.o).n)}`) : other ? ' · angenommen' : ''}</div>
+    ${ins.length && !w.done ? `<div class="wish-in"><span class="avs">${ins.slice(0, 6).map(u => avatar(u, 24)).join('')}</span><span>Dabei: ${ins.map(u => u === cfg.me ? 'du' : who(u)).join(', ')}</span></div>` : ''}
     <div class="wish-actions">
       ${w.done ? (okId(w.done) && S.logs[w.done] ? `<button class="pill" data-act="comments" data-id="${esc(w.done)}">Zum Beitrag</button>` : '')
       : pend && mine ? `<button class="btn primary small" data-act="wishok" data-id="${esc(id)}">${ic('check')}Annehmen</button><button class="btn ghost small" data-act="wishno" data-id="${esc(id)}">Ablehnen</button>`
@@ -2043,6 +2100,7 @@ const ACT = {
   feedall: () => { ui.feedKind = ''; ui.feedWho = ''; renderAll(); },
   feedwho: () => { ui.feedWho = ui.feedWho ? '' : 'fr'; renderAll(); },
   friends: b => openFriends(b.dataset.id),
+  favpick: () => openFavPick(),
   fradd: async b => {
     const u = b.dataset.id, st = frState(u); if (!S.people[u] || st === 'me') return;
     if (st === 'none' || st === 'got') { if (await commit({ [`fr/${cfg.me}/${u}`]: Date.now() })) toast(st === 'got' ? `Du und ${P(u).n} seid jetzt Freunde.` : `Geaddet. Addet ${P(u).n} zurück, seid ihr Freunde.`); }
@@ -2067,7 +2125,7 @@ const ACT = {
   wishno: async b => { if (await ask('Vorschlag ablehnen? Er verschwindet von deiner Liste.', 'Ablehnen')) commit({ ['wishes/' + b.dataset.id]: null }); },
   react: b => { const id = b.dataset.id, e = b.dataset.e; if (!S.logs[id]) return; ui.rxOpen = ''; commit({ [`rx/${id}/${cfg.me}`]: rxE(S.rx[id]?.[cfg.me]) === e ? null : { e, t: Date.now() } }); },
   comments: b => openComments(b.dataset.id),
-  photo: b => openPhoto(b.dataset.id),
+  photo: b => { clearTimeout(photoT); photoT = setTimeout(() => openPhoto(b.dataset.id), 300); },          // kurz warten: Ein zweiter Tipp wäre ein Herz
   logmenu: b => {
     const id = b.dataset.id, sh = openSheet({ title: 'Dein Beitrag' });
     sh.body.innerHTML = `<div class="rowbtns"><button class="btn ghost" id="lm-e" style="flex:1">${ic('edit')}Bearbeiten</button><button class="btn ghost danger" id="lm-d" style="flex:1">${ic('trash')}Löschen</button></div>`;
@@ -2107,6 +2165,23 @@ document.addEventListener('submit', async e => {
   inp.value = '';
   if (!(await commit({ [`cm/${lid}/${newId()}`]: { by: cfg.me, x: x.slice(0, 400), t: Date.now() } }))) inp.value = x;
 });
+/* Doppeltipp auf einen Beitrag (auch aufs Foto): Herz. Knöpfe, Links und Eingabefelder im Beitrag zählen nicht mit. */
+let lastTap = { t: 0, art: null }, photoT = 0;
+function heart(art, x, y) {
+  const id = art.dataset.id || art.querySelector('.cbtn')?.dataset.id; if (!id || !S.logs[id]) return;
+  const h = document.createElement('span'); h.className = 'heartpop'; h.textContent = '❤️'; h.style.left = x + 'px'; h.style.top = y + 'px'; h.setAttribute('aria-hidden', 'true');
+  app.appendChild(h); setTimeout(() => h.remove(), 820);
+  try { getSelection()?.removeAllRanges(); } catch { }
+  if (rxE(S.rx[id]?.[cfg.me]) !== '❤️') commit({ [`rx/${id}/${cfg.me}`]: { e: '❤️', t: Date.now() } });
+}
+document.addEventListener('click', e => {
+  const art = e.target.closest?.('article.post'); if (!art) return;
+  const onPhoto = !!e.target.closest('.ph');
+  if (!onPhoto && e.target.closest('button,a,input,textarea,form,label')) return;
+  const now = Date.now();
+  if (lastTap.art === art && now - lastTap.t < 340) { lastTap = { t: 0, art: null }; clearTimeout(photoT); e.stopPropagation(); e.preventDefault(); heart(art, e.clientX, e.clientY); }
+  else lastTap = { t: now, art };
+}, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b, e); });
 
 /* ---------- Start-Screens ---------- */
