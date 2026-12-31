@@ -159,8 +159,29 @@ a.btn{text-decoration:none}
 .m-link{flex:none;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;padding:8px 0}
 .m-bar{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
 .m-bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .25s linear}
-#lf-mres .music:first-child{margin-top:6px}
-#lf-mres .music{margin-top:0;border-top:0}
+.music.mini{gap:6px;margin-top:5px;padding:0;border:0;font-size:12.5px;color:var(--muted)}
+.music.mini .m-play{display:flex;align-items:center;gap:7px;flex:1;min-width:0;width:auto;height:auto;min-height:30px;border:0;border-radius:0;background:none;color:inherit;text-align:left}
+.music.mini .m-play>.ic{display:block;width:14px;height:14px;flex:none}
+.music.mini .m-t{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.music.mini .m-n,.music.mini .m-a{display:inline;overflow:visible;font-size:inherit}
+.music.mini .m-n{font-weight:500;color:var(--ink)}
+.music.mini .m-link{font-size:10px;padding:6px 0}
+.m-eq{display:none;align-items:flex-end;gap:2px;width:14px;height:11px;flex:none}
+.m-eq i{flex:1;height:30%;background:var(--yellow);animation:eq .9s ease-in-out infinite}
+.m-eq i:nth-child(2){animation-delay:-.3s}
+.m-eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+.music.mini.playing .m-eq{display:flex}
+.music.mini.playing .m-play>.ic{display:none}
+.m-mute{display:grid;place-items:center;width:30px;height:30px;margin-right:-6px;flex:none;color:var(--muted)}
+.m-mute .ic{width:16px;height:16px}
+.m-mute .ic:last-child,.m-mute.off .ic:first-child{display:none}
+.m-mute.off .ic:last-child{display:block}
+.m-add{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);flex:none}
+.m-add .ic{width:16px;height:16px;stroke-width:2}
+#mp-cats{padding-top:10px;padding-bottom:6px}
+#mp-cats .chip .ic{width:15px;height:15px}
+#mp-list .music{margin-top:0;border-top:0}
 .review{margin-top:14px;line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;max-width:62ch}
 .acts{display:flex;align-items:center;gap:16px;margin-top:12px;color:var(--muted)}
 .acts .icon-btn{width:34px;height:34px;margin:0 -6px}
@@ -270,6 +291,54 @@ a.btn{text-decoration:none}
 .stat b{display:block;font:400 34px/1 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stat b.txt{font-size:19px;line-height:1.08;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;min-height:34px}
 .stat span{display:block;margin-top:7px;color:var(--muted);font-size:10px}
+.lvlbar{display:block;height:2px;margin-top:8px;background:var(--line);max-width:64px}
+.lvlbar i{display:block;height:100%;background:var(--yellow)}
+.lvlbar.big{max-width:none;height:3px;margin-top:4px}
+button.stat{text-align:left;color:inherit}
+.stat b+span{white-space:nowrap}
+.lvlrow{display:flex;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.lvlrow span:first-child{flex:1}
+.lvlrow span+span{color:var(--muted);font-size:13px}
+.lvlrow b{min-width:34px;text-align:right;font:400 20px/1 var(--serif)}
+.wish-at{display:inline-flex;align-items:center;gap:6px;justify-self:start;font-size:13.5px;font-weight:500;color:var(--ink);text-align:left}
+.wish-at .ic{width:15px;height:15px;flex:none}
+.wish-at.soon span{text-decoration:underline;text-decoration-color:var(--yellow);text-decoration-thickness:2px;text-underline-offset:4px}
+.wish-at.past{color:var(--muted);font-weight:400}
+.poi{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#FFFFFF;color:#4A4A48;box-shadow:0 0 0 1px #C4C4C1,0 1px 4px rgba(0,0,0,.16)}
+.poi .ic{width:14px;height:14px;stroke-width:1.6}
+.mapview .poibtn{position:absolute;z-index:2;right:16px;bottom:84px;width:44px;height:44px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.12)}
+.mapview .poibtn.off{color:var(--muted)}
+.mapview .poihint{position:absolute;z-index:2;left:14px;bottom:30px;max-width:60%;padding:7px 12px;border-radius:99px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 16px rgba(0,0,0,.12);font-size:12px;color:var(--muted)}
+.preview .poibtn,.preview .poihint{display:none!important}
+.m-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left}
+.pacts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.fr-friends.pill,.btn.fr-friends{background:var(--ink);color:var(--bg);box-shadow:none}
+.fr-sent{color:var(--muted)}
+.favline{display:flex;align-items:baseline;gap:8px;width:100%;padding:13px 0;border-bottom:1px solid var(--line);text-align:left}
+.favline .ic{width:16px;height:16px;align-self:center;color:var(--muted)}
+.favline span{font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.favline b{flex:1;min-width:0;font:400 19px/1.1 var(--serif);overflow-wrap:anywhere}
+.chip .ic{width:15px;height:15px}
+.symrow{display:flex;align-items:center;gap:12px}
+.sym{display:inline-grid;place-items:center;width:var(--s,46px);height:var(--s,46px);border-radius:50%;background:var(--fill);color:var(--ink);flex:none;overflow:hidden}
+.sym .ic{width:52%;height:52%}
+.seg button .ic{width:15px;height:15px;margin-right:6px;vertical-align:-2px}
+.seg button.on .ic{animation:a-bob 1.4s ease-in-out infinite}
+@keyframes a-roll{0%,100%{transform:translateX(-14%) rotate(-5deg)}50%{transform:translateX(14%) rotate(5deg)}}
+@keyframes a-bob{0%,100%{transform:translateY(6%)}50%{transform:translateY(-10%)}}
+@keyframes a-wig{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes a-float{0%,100%{transform:translateY(5%) scale(1)}50%{transform:translateY(-7%) scale(1.05)}}
+@keyframes a-sway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes a-tilt{0%,55%,100%{transform:rotate(0)}28%{transform:rotate(-20deg)}}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+.ani-cart .ic{animation:a-roll 1.6s ease-in-out infinite}
+.ani-fuel .ic,.ani-shop .ic{animation:a-bob 1.5s ease-in-out infinite}
+.ani-fork .ic{animation:a-wig 1.4s ease-in-out infinite;transform-origin:50% 90%}
+.ani-couch .ic,.ani-cup .ic{animation:a-float 2.6s ease-in-out infinite}
+.ani-tree .ic{animation:a-sway 2.4s ease-in-out infinite;transform-origin:50% 100%}
+.ani-glass .ic{animation:a-tilt 2.2s ease-in-out infinite;transform-origin:50% 100%}
+.ani-mask .ic{animation:a-wig 2.4s ease-in-out infinite;transform-origin:50% 0}
+.ani-film .ic{animation:a-spin 7s linear infinite}
 .member{display:flex;align-items:center;gap:12px;width:100%;padding:14px 0;border-bottom:1px solid var(--line)}
 .member b{display:block;font-weight:500;overflow-wrap:anywhere}
 .member .sub{display:block}
@@ -298,7 +367,7 @@ pre.code{white-space:pre;overflow-x:auto;overflow-wrap:normal;margin:0;font-size
 .lbl{color:var(--muted)}
 .hint{font-size:13px;color:var(--muted)}
 .hint button{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-input[type=text],input[type=search],input[type=date],input[type=url],input[type=password],input:not([type]){width:100%;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:9px 0;font-size:17px;min-height:46px;-webkit-appearance:none;appearance:none}
+input[type=text],input[type=search],input[type=date],input[type=datetime-local],input[type=url],input[type=password],input:not([type]){width:100%;background:none;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:9px 0;font-size:17px;min-height:46px;-webkit-appearance:none;appearance:none}
 textarea{width:100%;background:none;border:1px solid var(--rule);border-radius:4px;padding:12px 14px;font-size:16px;line-height:1.5;resize:vertical;margin-top:4px}
 input:focus,textarea:focus{outline:none;border-color:var(--ink)}
 ::placeholder{color:var(--muted);opacity:.8}
@@ -393,7 +462,7 @@ const DB_URL = 'https://chillmaps-57a4a-default-rtdb.europe-west1.firebasedataba
 /* Vorschau-Modus: läuft ohne Firebase, ohne Kartenkacheln und ohne GPS (für die Vorschau in Claude). */
 const PREVIEW = false;
 /* Stand der Datei: bei jeder neuen Fassung hochzählen. Die App prüft damit selbst, ob online schon eine neuere liegt. */
-const VERSION = 12; const VERSION_DATE = '31.12.2026', VERSION_NEW = 'Antworten auf Kommentare, Nachrichten, Versionsanzeige';
+const VERSION = 17; const VERSION_DATE = '31.12.2026', VERSION_NEW = 'Freunde adden, Feed nach Freunden filtern, eigene bewegte Symbole für Orte';
 
 const app = document.getElementById('app');
 document.documentElement.classList.toggle('preview', PREVIEW);
@@ -441,6 +510,19 @@ const PATHS = {
   note: '<path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>',
   play: '<path d="M9 6.500v11l9-5.500z"/>',
   pause: '<path d="M9 6.500v11M15 6.500v11"/>',
+  couch: '<path d="M5.500 11V8.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2V11"/><path d="M3.500 13a2 2 0 0 1 4 0v2h9v-2a2 2 0 0 1 4 0v5h-17z"/><path d="M6 18v2M18 18v2"/>',
+  uplus: '<circle cx="10" cy="8.500" r="3.500"/><path d="M3.500 20c.7-3.700 3.200-5.500 6.500-5.500 1.500 0 2.800.4 3.900 1.100M18 13.500v6M15 16.500h6"/>',
+  ucheck: '<circle cx="10" cy="8.500" r="3.500"/><path d="M3.500 20c.7-3.700 3.200-5.500 6.500-5.500 1.500 0 2.800.4 3.900 1.100M15 17l2 2 4-4.500"/>',
+  fuel: '<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M4 20h11M7.500 8h4.500v3.500H7.500zM14 11h2a1.500 1.500 0 0 1 1.500 1.500v4a1.500 1.500 0 0 0 3 0V9l-2.500-2.500"/>',
+  cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10.500h1.500a2.500 2.500 0 0 1 0 5H16M8 3.500v2.500M11.500 3.500v2.500"/>',
+  glass: '<path d="M5 5h14l-7 8zM12 13v6.500M8.500 19.500h7"/>',
+  mask: '<path d="M5 5h14v7a7 7 0 0 1-14 0z"/><path d="M8.500 9h2M13.500 9h2M9 13.500c1 1 2 1.500 3 1.500s2-.5 3-1.500"/>',
+  film: '<rect x="4" y="5" width="16" height="14" rx="1.500"/><path d="M8 5v14M16 5v14M4 9.500h4M4 14.500h4M16 9.500h4M16 14.500h4"/>',
+  tree: '<path d="M12 21v-6M12 15c-3.500 0-6-2.300-6-5.500s2.500-6 6-6 6 2.800 6 6-2.500 5.500-6 5.500z"/>',
+  layers: '<path d="M12 4 3.500 8.500 12 13l8.500-4.500zM4.500 13 12 17l7.500-4"/>',
+  cal: '<rect x="4" y="5.500" width="16" height="14.500" rx="1.500"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>',
+  vol: '<path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9.500h3.500L12 5.500v13L7.500 14.500H4z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
   reply: '<path d="M9.500 7 4.500 12l5 5M4.500 12H14a5.500 5.500 0 0 1 5.500 5.500V19"/>',
   smile: '<circle cx="12" cy="12" r="9"/><path d="M8.500 14.200c.9 1.300 2.100 1.900 3.500 1.900s2.600-.6 3.500-1.900"/><path d="M9 9.800v.4M15 9.800v.4"/>'
 };
@@ -448,11 +530,11 @@ const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="current
 
 /* ---------- Zustand ---------- */
 let S = {};
-const KEYS = ['people', 'spots', 'logs', 'cm', 'rx', 'wishes', 'dm'];
+const KEYS = ['people', 'spots', 'logs', 'cm', 'rx', 'wishes', 'dm', 'fr'];
 function norm() { if (!S || typeof S !== 'object') S = {}; for (const k of KEYS) if (!S[k] || typeof S[k] !== 'object') S[k] = {}; }
 norm();
 const cfg = { db: '', local: false, crew: '', me: '' };
-const ui = { tab: 'feed', feedKind: '', mapMode: 'map', rankKind: 'chill', wishTab: 'mine', meTab: 'posts', peopleQ: '', rxOpen: '' };
+const ui = { tab: 'feed', feedKind: '', mapMode: 'map', rankKind: 'chill', wishTab: 'mine', meTab: 'posts', peopleQ: '', rxOpen: '', feedWho: '' };
 let be = null, net = 'wait';
 const sheets = [];
 
@@ -598,7 +680,60 @@ function personStats(uid) {
   for (const s in by) { const a = by[s].reduce((x, y) => x + y, 0) / by[s].length + by[s].length * .01; if (a > best && S.spots[s]) { best = a; fav = s; } }
   return { n, avg: n ? sum / n : 0, fav };
 }
+/* Freunde: fr/<ich>/<andere> = Zeitpunkt heißt „ich habe geaddet“. Freunde ist, wer sich gegenseitig geaddet hat. */
+const frOut = (a, b) => !!(S.fr[a] && typeof S.fr[a] === 'object' && S.fr[a][b]);
+const isFriend = (a, b) => a !== b && frOut(a, b) && frOut(b, a);
+const friendsOf = u => Object.keys(S.people).filter(x => okId(x) && isFriend(u, x)).sort((a, b) => P(a).n.localeCompare(P(b).n));
+const frState = u => u === cfg.me ? 'me' : frOut(cfg.me, u) ? (frOut(u, cfg.me) ? 'friends' : 'sent') : frOut(u, cfg.me) ? 'got' : 'none';
+const frRequests = () => Object.keys(S.people).filter(u => okId(u) && frState(u) === 'got');
+const FR_LBL = { none: ['uplus', 'Adden'], got: ['uplus', 'Zurück adden'], sent: ['check', 'Angefragt'], friends: ['ucheck', 'Freunde'] };
+const frButton = (u, cls = 'btn ghost small') => { const st = frState(u); if (st === 'me') return ''; return `<button type="button" class="${cls} fr-${st}" data-act="fradd" data-id="${esc(u)}">${ic(FR_LBL[st][0])}${FR_LBL[st][1]}</button>`; };
+function openFriends(uid) {
+  if (!S.people[uid]) return;
+  const sh = openSheet({ title: uid === cfg.me ? 'Deine Freunde' : 'Freunde von ' + P(uid).n, full: true });
+  sh.refresh = () => {
+    if (!S.people[uid]) return sh.close();
+    const fr = friendsOf(uid);
+    setHTML(sh.body, fr.length ? fr.map(u => u === cfg.me ? `<div class="member"><button class="m-open" data-act="who" data-id="${esc(u)}">${avatar(u, 46)}<span style="flex:1;min-width:0"><b>${esc(P(u).n)}</b><span class="sub">Das bist du</span></span></button></div>` : personRow(u)).join('')
+      : `<p class="muted" style="padding:18px 0">${uid === cfg.me ? 'Noch keine Freunde. Adde Leute im Reiter „Leute“. Adden sie zurück, seid ihr Freunde.' : esc(P(uid).n) + ' hat noch keine Freunde.'}</p>`);
+  };
+  sh.refresh();
+}
+/* Chill Level: Punkte aus Beiträgen und Reaktionen. Beitrag 10, Reaktion bekommen 3, Reaktion gegeben 1. Reaktionen auf eigene Beiträge zählen nicht. */
+const CHILL_NAMES = [[12, 'Chill-Legende'], [9, 'Chill-Meister'], [6, 'Profi-Chiller'], [4, 'Chiller'], [3, 'Stammgast'], [2, 'Mitläufer'], [1, 'Neuling']];
+function chillOf(uid) {
+  let posts = 0, got = 0, gave = 0;
+  for (const [id, l] of logsArr()) {
+    if (l.by === uid) posts++;
+    const rx = S.rx[id] && typeof S.rx[id] === 'object' ? S.rx[id] : {};
+    for (const u in rx) { if (!S.people[u] || !RX.includes(rxE(rx[u])) || u === l.by) continue; if (u === uid) gave++; else if (l.by === uid) got++; }
+  }
+  const xp = posts * 10 + got * 3 + gave, need = L => 5 * (L - 1) * (L + 2); let lvl = 1; while (lvl < 99 && xp >= need(lvl + 1)) lvl++;
+  return { posts, got, gave, xp, lvl, from: need(lvl), to: need(lvl + 1), name: CHILL_NAMES.find(([n]) => lvl >= n)[1] };
+}
+function openChill(uid) {
+  if (!S.people[uid]) return;
+  const sh = openSheet({ title: 'Chill Level' });
+  sh.refresh = () => {
+    if (!S.people[uid]) return sh.close();
+    const c = chillOf(uid), own = uid === cfg.me, row = (a, n, f) => `<div class="lvlrow"><span>${a}</span><span>${n} × ${f}</span><b>${n * f}</b></div>`;
+    setHTML(sh.body, `<div class="spotscore"><span class="big">${c.lvl}</span><div><b id="lvl-name">${esc(c.name)}</b><p class="sub">${own ? 'Dein Level' : 'Level von ' + esc(P(uid).n)}</p></div></div>
+      <div class="lvlbar big" role="img" aria-label="${c.xp - c.from} von ${c.to - c.from} Punkten bis Level ${c.lvl + 1}"><i style="width:${Math.round((c.xp - c.from) / (c.to - c.from) * 100)}%"></i></div>
+      <p class="sub" style="margin:8px 0 20px"><b id="lvl-xp">${c.xp}</b> Punkte. Noch ${c.to - c.xp} bis Level ${c.lvl + 1}.</p>
+      ${row('Beiträge', c.posts, 10)}${row('Reaktionen bekommen', c.got, 3)}${row('Reaktionen gegeben', c.gave, 1)}
+      <p class="hint" style="margin-top:16px">Punkte gibt es fürs Posten und fürs Reagieren. Reaktionen auf eigene Beiträge zählen nicht.</p>`);
+  };
+  sh.refresh();
+}
 const openWishesAt = sid => Object.values(S.wishes).filter(w => w && w.s === sid && !w.done);
+const okAt = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) && !isNaN(new Date(v));
+const atPast = v => new Date(v).getTime() < Date.now() - 3 * 3600000;          // drei Stunden nach Beginn gilt der Termin als vorbei
+const atSoon = v => { const n = new Date(); return v.slice(0, 10) === today() || v.slice(0, 10) === new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).toLocaleDateString('sv-SE'); };          // heute oder morgen
+function fmtAt(v) {
+  const d = new Date(v), n = new Date(), day = v.slice(0, 10), tom = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).toLocaleDateString('sv-SE');
+  const date = day === today() ? 'Heute' : day === tom ? 'Morgen' : d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', ...(d.getFullYear() !== n.getFullYear() ? { year: 'numeric' } : {}) });
+  return date + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr';
+}
 function fmtDate(d) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return '';
   if (d === today()) return 'heute';
@@ -635,15 +770,20 @@ const avatar = (id, s = 28) => avatarOf(P(id), s);
 const starsInner = v => Array.from({ length: 5 }, (_, i) => `<span class="st" style="--f:${Math.max(0, Math.min(1, (v - i * 2) / 2)) * 100}%"><i></i><i></i></span>`).join('');
 const stars = v => `<span class="stars" role="img" aria-label="${num(v)} von 5 Sternen">${starsInner(v)}</span>`;
 const KINDS = {
-  chill: { one: 'Treffen', many: 'Treffen', rank: 'Chillorte', ic: 'pin', q: 'Wo war\u2019s?', ph: 'Suchen: Name, Straße, Stadt', nm: 'z. B. Bank am See', rev: 'Was ging ab? Stimmung, Leute, wer zu spät kam …', osm: [], none: 'Noch kein Ort.', what: 'ein Treffen' },
+  chill: { one: 'Treffen', many: 'Treffen', rank: 'Chillorte', ic: 'couch', q: 'Wo war\u2019s?', ph: 'Suchen: Name, Straße, Stadt', nm: 'z. B. Bank am See', rev: 'Was ging ab? Stimmung, Leute, wer zu spät kam …', osm: [], none: 'Noch kein Ort.', what: 'ein Treffen' },
   markt: { one: 'Supermarkt', many: 'Supermärkte', rank: 'Supermärkte', ic: 'cart', q: 'Welcher Supermarkt?', ph: 'Suchen: Name des Markts, Straße, Stadt', nm: 'z. B. Supermarkt an der Hauptstraße', rev: 'Auswahl, Preise, Kassenschlange, Pfandautomat …', osm: ['shop:supermarket'], none: 'Noch kein Supermarkt.', what: 'einen Supermarkt' },
   resto: { one: 'Restaurant', many: 'Restaurants', rank: 'Restaurants', ic: 'fork', q: 'Welches Restaurant?', ph: 'Suchen: Name des Restaurants, Straße, Stadt', nm: 'z. B. Pizzeria an der Ecke', rev: 'Essen, Portionen, Preise, Service …', osm: ['amenity:restaurant', 'amenity:fast_food', 'amenity:cafe'], none: 'Noch kein Restaurant.', what: 'ein Restaurant' },
-  kiosk: { one: 'Kiosk', many: 'Kioske', rank: 'Kioske', ic: 'shop', q: 'Welcher Kiosk?', ph: 'Suchen: Name des Kiosks, Straße, Stadt', nm: 'z. B. Kiosk am Park', rev: 'Auswahl, Preise, Öffnungszeiten, wie der Chef drauf ist …', osm: ['shop:kiosk', 'shop:convenience'], none: 'Noch kein Kiosk.', what: 'einen Kiosk' }
+  kiosk: { one: 'Kiosk & Tanke', many: 'Kiosk & Tanken', rank: 'Kiosk & Tanken', ic: 'shop', q: 'Welcher Kiosk oder welche Tanke?', ph: 'Suchen: Kiosk oder Tankstelle, Straße, Stadt', nm: 'z. B. Kiosk am Park', rev: 'Auswahl, Preise, Öffnungszeiten, wie der Chef drauf ist …', osm: ['shop:kiosk', 'shop:convenience', 'amenity:fuel'], none: 'Noch kein Kiosk und keine Tanke.', what: 'einen Kiosk oder eine Tanke' }
 };
 const KIND_ORDER = ['chill', 'resto', 'kiosk', 'markt'];
 const kindOf = sid => KINDS[S.spots[sid]?.k] ? S.spots[sid].k : 'chill';
-const kindFromOsm = (k, v) => k === 'shop' && v === 'supermarket' ? 'markt' : k === 'shop' && (v === 'kiosk' || v === 'convenience') ? 'kiosk' : k === 'amenity' && (v === 'restaurant' || v === 'fast_food' || v === 'cafe') ? 'resto' : '';
-const kindTag = k => k === 'chill' ? '' : `<span class="tag">${ic(KINDS[k].ic)}${KINDS[k].one}</span>`;
+const kindFromOsm = (k, v) => k === 'shop' && v === 'supermarket' ? 'markt' : k === 'shop' && (v === 'kiosk' || v === 'convenience') || k === 'amenity' && v === 'fuel' ? 'kiosk' : k === 'amenity' && (v === 'restaurant' || v === 'fast_food' || v === 'cafe') ? 'resto' : '';
+/* Symbol eines Ortes: das gemerkte (z. B. Zapfsäule bei einer Tankstelle), sonst das seiner Art */
+const ICON_OK = ['couch', 'fork', 'shop', 'cart', 'fuel', 'cup', 'glass', 'mask', 'film', 'tree'];
+const iconFromOsm = (k, v) => k === 'amenity' ? ({ fuel: 'fuel', cafe: 'cup', bar: 'glass', pub: 'glass', biergarten: 'glass', theatre: 'mask', cinema: 'film' })[v] || '' : k === 'leisure' && v === 'park' ? 'tree' : '';
+const spotIcon = sid => { const x = S.spots[sid]; return x && ICON_OK.includes(x.i) ? x.i : KINDS[kindOf(sid)].ic; };
+const sym = (icon, size = 46) => `<span class="sym ani-${icon}" style="--s:${size}px" aria-hidden="true">${ic(icon)}</span>`;          // großes, bewegtes Symbol
+const kindTag = (k, sid) => k === 'chill' ? '' : `<span class="tag">${ic(sid ? spotIcon(sid) : KINDS[k].ic)}${KINDS[k].one}</span>`;
 /* Reaktion: früher nur das Emoji, jetzt mit Zeitpunkt. Beides wird gelesen. */
 const rxE = v => typeof v === 'string' ? v : v && typeof v === 'object' && typeof v.e === 'string' ? v.e : '';
 const cmList = id => Object.entries(S.cm[id] && typeof S.cm[id] === 'object' ? S.cm[id] : {}).filter(([cid, c]) => okId(cid) && c && typeof c === 'object').sort((a, b) => (+a[1].t || 0) - (+b[1].t || 0));
@@ -672,10 +812,10 @@ function postBody(id, l, compact) {
     photo = `<button class="ph" data-act="photo" data-id="${esc(id)}" data-lid="${esc(id)}" data-p="${esc(l.p)}" ${have ? 'data-ok="1"' : ''} style="--ar:${ar};${okImg(l.tn) ? `background-image:url(${l.tn})` : ''}" aria-label="Foto groß ansehen"><img alt="Foto zum Beitrag"${have ? ` src="${have}"` : ''}></button>`;
   }
   return `<div class="eyebrow">${avatar(l.by, 22)}<button class="name" data-act="who" data-id="${esc(l.by)}">${esc(P(l.by).n)}</button><span>${esc(fmtDate(l.d))}${withs.length ? ' · mit ' + esc(withs.join(', ')) : ''}</span></div>
-    ${l.h ? `<h3 class="title${compact ? ' small' : ''}">${esc(l.h)}</h3>${compact ? '' : `<button class="where spotlink" data-act="spot" data-id="${esc(l.s)}">${ic(KINDS[k].ic)}${esc(sp?.n || 'Gelöschter Ort')}</button>`}`
+    ${song ? musicLine('log:' + id, song) : ''}
+    ${l.h ? `<h3 class="title${compact ? ' small' : ''}">${esc(l.h)}</h3>${compact ? '' : `<button class="where spotlink" data-act="spot" data-id="${esc(l.s)}">${ic(spotIcon(l.s))}${esc(sp?.n || 'Gelöschter Ort')}</button>`}`
       : compact ? '' : `<button class="title spotlink" data-act="spot" data-id="${esc(l.s)}">${esc(sp?.n || 'Gelöschter Ort')}</button>`}
-    <div class="rate">${stars(st)}<span class="numeral">${num(st)}</span>${compact ? '' : kindTag(k)}</div>
-    ${song ? musicRow('log:' + id, song) : ''}
+    <div class="rate">${stars(st)}<span class="numeral">${num(st)}</span>${compact ? '' : kindTag(k, l.s)}</div>
     ${photo}
     ${l.r ? `<p class="review">${esc(l.r)}</p>` : ''}
     <div class="acts">
@@ -690,7 +830,43 @@ function postBody(id, l, compact) {
 /* ---------- Musik am Beitrag ----------
    Gespeichert wird nur ein Verweis (Titel, Artist, Adresse des 30-Sekunden-Ausschnitts bei Apple), keine Audiodatei. */
 const M_URL = /^https:\/\/[a-z0-9.-]+\.(?:apple\.com|mzstatic\.com)\//i;
+/* Lustige Sounds: entstehen im Gerät (Web Audio). Keine Audiodateien, nichts zu laden, keine Rechte Dritter.
+   Jeder Sound: Name, Dauer in Sekunden, Bauplan f(ctx, Ausgang, Startzeit). ctx darf auch ein OfflineAudioContext sein. */
+const fxNz = new WeakMap();
+const fxNoiseBuf = ctx => { let b = fxNz.get(ctx); if (!b) { b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate); const d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; fxNz.set(ctx, b); } return b; };
+function fxTone(ctx, out, t, dur, type, f0, f1, vol = .5, att = .01) {
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t);
+  if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(att, dur / 2)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .05); return o;
+}
+function fxNoise(ctx, out, t, dur, vol = .4, type = 'highpass', freq = 4000, att = .005) {
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); src.buffer = fxNoiseBuf(ctx); src.loop = true; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + Math.min(att, dur / 2)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(out); src.start(t, Math.random() * 1.5); src.stop(t + dur + .05);
+}
+const fxLow = (ctx, out, freq, q = 1) => { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq; f.Q.value = q; f.connect(out); return f; };
+function fxWobble(ctx, param, t, dur, rate0, rate1, depth0, depth1, type = 'sine') {
+  const l = ctx.createOscillator(), g = ctx.createGain(); l.type = type; l.frequency.setValueAtTime(rate0, t); l.frequency.linearRampToValueAtTime(rate1, t + dur);
+  g.gain.setValueAtTime(depth0, t); g.gain.linearRampToValueAtTime(depth1, t + dur); l.connect(g); g.connect(param); l.start(t); l.stop(t + dur + .05);
+}
+const FX = {
+  tusch: { n: 'Ba-dum-tss', d: 1.5, f(c, o, t) { fxTone(c, o, t, .22, 'sine', 180, 70, .7); fxNoise(c, o, t, .1, .25, 'bandpass', 1800); fxTone(c, o, t + .22, .25, 'sine', 140, 55, .7); fxNoise(c, o, t + .22, .1, .25, 'bandpass', 1400); fxNoise(c, o, t + .5, .9, .5, 'highpass', 5500); fxTone(c, o, t + .5, .2, 'sine', 120, 50, .6); } },
+  wirbel: { n: 'Trommelwirbel', d: 2.7, f(c, o, t) { for (let i = 0, x = t; x < t + 1.9; i++) { const k = (x - t) / 1.9; fxNoise(c, o, x, .07, .1 + .2 * k, 'bandpass', 1900 + (i % 2) * 300); x += .045 - .012 * k; } fxNoise(c, o, t + 1.95, .7, .4, 'highpass', 5000); fxTone(c, o, t + 1.95, .3, 'sine', 110, 45, .6); } },
+  trompete: { n: 'Trauriges Trompetchen', d: 2.6, f(c, o, t) { const lp = fxLow(c, o, 1300); [233.1, 220, 207.7].forEach((f, i) => fxTone(c, lp, t + i * .46, .42, 'sawtooth', f, f * .985, .4, .03)); const last = fxTone(c, lp, t + 1.38, 1.15, 'sawtooth', 196, 150, .42, .03); fxWobble(c, last.frequency, t + 1.38, 1.15, 6, 6, 3, 7); } },
+  tada: { n: 'Tadaa', d: 1.7, f(c, o, t) { const lp = fxLow(c, o, 2600); [392, 523.3, 659.3].forEach((f, i) => fxTone(c, lp, t + i * .11, .16, 'sawtooth', f, 0, .3)); [523.3, 659.3, 784, 1046.5].forEach(f => fxTone(c, lp, t + .36, 1.25, 'sawtooth', f, 0, .2, .02)); fxNoise(c, o, t + .36, .7, .22, 'highpass', 6000); } },
+  horn: { n: 'Airhorn', d: 1.9, f(c, o, t) { const lp = fxLow(c, o, 2200); [[0, .22], [.3, .22], [.6, 1.2]].forEach(([at, d]) => [440, 466, 554].forEach(f => fxTone(c, lp, t + at, d, 'sawtooth', f * .97, f, .3, .015))); } },
+  kasse: { n: 'Ka-ching', d: 1.2, f(c, o, t) { fxNoise(c, o, t, .05, .3, 'highpass', 3000); [2093, 2637, 3136].forEach(f => fxTone(c, o, t + .08, .5, 'sine', f, 0, .22, .003)); [2637, 3520, 4186].forEach(f => fxTone(c, o, t + .26, .9, 'sine', f, 0, .22, .003)); } },
+  boing: { n: 'Boing', d: 1.1, f(c, o, t) { const x = fxTone(c, o, t, 1, 'sine', 320, 90, .7, .005); fxWobble(c, x.frequency, t, 1, 28, 9, 110, 8); } },
+  buzzer: { n: 'Falsch-Buzzer', d: 1, f(c, o, t) { const lp = fxLow(c, o, 900); [98, 99.5, 147].forEach(f => fxTone(c, lp, t, .85, 'square', f, 0, .28)); } },
+  richtig: { n: 'Richtig-Ding', d: 1.1, f(c, o, t) { [[784, 0], [1046.5, .16]].forEach(([f, at]) => { fxTone(c, o, t + at, .8, 'sine', f, 0, .4, .004); fxTone(c, o, t + at, .5, 'sine', f * 2, 0, .12, .004); }); } },
+  applaus: { n: 'Applaus', d: 3, f(c, o, t) { for (let i = 0; i < 240; i++) { const x = t + Math.random() * 2.6, env = Math.min(1, (x - t) / .3) * Math.min(1, (t + 2.8 - x) / 1.2); fxNoise(c, o, x, .035 + Math.random() * .03, .34 * env + .03, 'bandpass', 900 + Math.random() * 2600, .002); } } },
+  grillen: { n: 'Grillenzirpen', d: 2.8, f(c, o, t) { for (let k = 0; k < 4; k++) for (let i = 0; i < 9; i++) fxTone(c, o, t + k * .7 + i * .033, .028, 'sine', 4300, 0, .5, .004); } },
+  furz: { n: 'Furz', d: 1, f(c, o, t) { const x = fxTone(c, fxLow(c, o, 420, 4), t, .8, 'sawtooth', 105, 58, .75, .02); fxWobble(c, x.frequency, t, .8, 34, 17, 22, 22, 'square'); } }
+};
+const fxSong = id => FX[id] ? { n: FX[id].n, a: 'Sound', u: 'fx:' + id } : null;
 function songClean(m) {                       // nur was sicher ist, kommt durch: Die Datenbank ist offen
+  if (m && typeof m === 'object' && typeof m.u === 'string' && /^fx:[a-z]{2,12}$/.test(m.u)) return fxSong(m.u.slice(3));
   if (!m || typeof m !== 'object' || typeof m.n !== 'string' || !m.n || typeof m.u !== 'string') return null;
   if (!/^demo:\d$/.test(m.u) && !M_URL.test(m.u)) return null;
   const o = { n: m.n.slice(0, 120), a: String(m.a || '').slice(0, 120), u: m.u.slice(0, 500) };
@@ -701,30 +877,60 @@ function songClean(m) {                       // nur was sicher ist, kommt durch
 }
 const songOf = x => x && x.previewUrl ? songClean({ n: x.trackName, a: x.artistName, u: String(x.previewUrl).replace(/^http:/, 'https:'), c: String(x.artworkUrl100 || x.artworkUrl60 || '').replace(/^http:/, 'https:'), l: String(x.trackViewUrl || '').replace(/^http:/, 'https:'), i: x.trackId }) : null;
 const DEMO_SONGS = [['Dürüm im Regen', 'Die Beispiele'], ['Nachtbus', 'Vorschau-Band'], ['Pfandflasche', 'MC Muster'], ['Loch 7', 'Die Minigolfer'], ['Späti Blues', 'Kiosk Kollektiv']].map(([n, a], i) => ({ n, a, u: 'demo:' + i }));
-/* Songsuche bei Apple: erst normal, sonst als Skript mit Rückruf (so sieht Apple es für Webseiten vor) */
-function itunes(path) {
-  const url = 'https://itunes.apple.com/' + path;
-  return fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => new Promise((res, rej) => {
+/* Songsuche bei Apple. iPhones leitet Apple bei der üblichen Adresse in die Musik-App um (musics://), dann kommt im Browser nichts an.
+   Deshalb ohne media=music und in zwei Schreibweisen der Adresse, jeweils erst normal, dann als Skript mit Rückruf. */
+function itunesOnce(url, viaScript) {
+  if (!viaScript) return fetch(url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  return new Promise((res, rej) => {
     const cb = 'cbSong' + rid(8), sc = document.createElement('script');
     const done = (f, v) => { clearTimeout(tm); delete window[cb]; sc.remove(); f(v); };
-    const tm = setTimeout(() => done(rej, 0), 8000);
-    window[cb] = d => done(res, d); sc.onerror = () => done(rej, 0);
-    sc.src = url + '&callback=' + cb; document.head.appendChild(sc);
-  }));
+    const tm = setTimeout(() => done(rej, new Error('Zeit')), 5000);
+    window[cb] = d => done(res, d); sc.onerror = () => done(rej, new Error('Skript'));
+    sc.src = url + (url.includes('?') ? '&' : '?') + 'callback=' + cb; document.head.appendChild(sc);
+  });
+}
+async function itunes(path, ok = d => Array.isArray(d?.results)) {
+  let last;
+  for (const viaScript of [false, true]) for (const base of ['https://itunes.apple.com/', 'https://itunes.apple.com//']) {
+    try { const d = await itunesOnce(base + path, viaScript); if (ok(d)) return d; } catch (e) { last = e; }
+  }
+  throw last || new Error('Apple');
+}
+/* Vorauswahl: Charts aus Deutschland je Richtung, direkt mit Ausschnitt. Bleibt für die Sitzung gemerkt. */
+const CHARTS = [['top', 'Charts', 34], ['rap', 'Hip-Hop', 18], ['pop', 'Pop', 14], ['dance', 'Dance', 17], ['rock', 'Rock', 21], ['elec', 'Electro', 7], ['schl', 'Schlager', 50000066]];
+const chartCache = new Map(), https = v => String(v || '').replace(/^http:/, 'https:');
+function feedSong(x) {
+  const ls = Array.isArray(x?.link) ? x.link : [x?.link], im = x?.['im:image'];
+  const pv = ls.find(l => l?.attributes?.['im:assetType'] === 'preview')?.attributes?.href;
+  return pv ? songClean({ n: x['im:name']?.label, a: x['im:artist']?.label, u: https(pv), c: https(Array.isArray(im) ? im[im.length - 1]?.label : ''), l: https(ls.find(l => l?.attributes?.rel === 'alternate')?.attributes?.href), i: x.id?.attributes?.['im:id'] }) : null;
+}
+async function songCharts(genre) {
+  if (chartCache.has(genre)) return chartCache.get(genre);
+  const d = await itunes(`de/rss/topsongs/limit=25/genre=${genre}/json`, x => Array.isArray(x?.feed?.entry));
+  const list = d.feed.entry.map(feedSong).filter(Boolean); if (list.length) chartCache.set(genre, list);
+  return list;
 }
 async function songSearch(q) {
   if (PREVIEW) { const hit = DEMO_SONGS.filter(x => (x.n + ' ' + x.a).toLowerCase().includes(q.toLowerCase())); return hit.length ? hit : DEMO_SONGS; }
-  const d = await itunes(`search?term=${encodeURIComponent(q)}&media=music&entity=song&limit=8&country=DE`);
+  const d = await itunes(`search?term=${encodeURIComponent(q)}&entity=song&limit=8&country=DE`);
   return (Array.isArray(d?.results) ? d.results : []).map(songOf).filter(Boolean);
 }
-const mReg = new Map(), player = { key: '', audio: null, ctx: null, tm: 0, p: 0, failing: false };
+const mReg = new Map(), player = { key: '', audio: null, ctx: null, out: null, actx: null, tm: 0, p: 0, failing: false, unlocked: false, skip: '' };
+let muteOn = null;
+const muted = () => muteOn ??= LS.get('cb.mute') === '1';
+/* Im Beitrag: eine kleine, leise Zeile. Antippen spielt oder stoppt, der Lautsprecher schaltet den Ton im Feed aus und an. */
+function musicLine(key, m) {
+  mReg.set(key, { ...m });
+  return `<div class="music mini" data-mk="${esc(key)}"><button type="button" class="m-play" data-act="music" data-mk="${esc(key)}" aria-pressed="false" aria-label="${esc(m.n)} von ${esc(m.a)} anhören oder stoppen"><span class="m-eq" aria-hidden="true"><i></i><i></i><i></i></span>${ic(m.u.startsWith('fx:') ? 'smile' : 'note')}<span class="m-t"><span class="m-n">${esc(m.n)}</span><span class="m-a"> · ${esc(m.a)}</span></span></button>${m.l ? `<a class="m-link" href="${esc(m.l)}" target="_blank" rel="noopener" aria-label="Ganzen Song bei Apple Music öffnen">Apple Music</a>` : ''}<button type="button" class="m-mute${muted() ? ' off' : ''}" data-act="mute" aria-pressed="${muted()}" aria-label="Ton im Feed aus- oder einschalten">${ic('vol')}${ic('mute')}</button></div>`;
+}
 function musicRow(key, m, pick) {
   mReg.set(key, { ...m });
   const main = `<span class="m-n">${esc(m.n)}</span><span class="m-a">${esc(m.a)}</span>`;
   return `<div class="music" data-mk="${esc(key)}">
     <button type="button" class="m-play" data-act="music" data-mk="${esc(key)}" aria-pressed="false" aria-label="${esc(m.n)} anhören oder stoppen">${ic('play')}${ic('pause')}</button>
-    ${m.c ? `<img class="m-art" src="${esc(m.c)}" alt="" loading="lazy">` : `<span class="m-art">${ic('note')}</span>`}
+    ${m.c ? `<img class="m-art" src="${esc(m.c)}" alt="" loading="lazy">` : `<span class="m-art">${ic(m.u.startsWith('fx:') ? 'smile' : 'note')}</span>`}
     ${pick != null ? `<button type="button" class="m-main" data-pick="${pick}" aria-label="${esc(m.n)} von ${esc(m.a)} nehmen">${main}</button>` : `<span class="m-main">${main}</span>`}
+    ${pick != null ? `<button type="button" class="m-add" data-pick="${pick}" aria-label="${esc(m.n)} hinzufügen">${ic('plus')}</button>` : ''}
     ${pick == null && m.l ? `<a class="m-link" href="${esc(m.l)}" target="_blank" rel="noopener" aria-label="Ganzen Song bei Apple Music öffnen">Apple Music</a>` : ''}
     <span class="m-bar"><i></i></span></div>`;
 }
@@ -732,18 +938,32 @@ function musicPaint() {
   for (const el of document.querySelectorAll('.music')) {
     const on = !!player.key && el.dataset.mk === player.key;
     el.classList.toggle('playing', on); el.querySelector('.m-play')?.setAttribute('aria-pressed', on);
+    const mb = el.querySelector('.m-mute'); if (mb) { mb.classList.toggle('off', muted()); mb.setAttribute('aria-pressed', muted()); }
     const bar = el.querySelector('.m-bar i'); if (bar) bar.style.width = on ? Math.min(100, player.p * 100) + '%' : '0';
   }
 }
 function musicStop() {
   if (player.audio) player.audio.pause();
-  if (player.ctx) { player.ctx.close().catch(() => { }); player.ctx = null; }
+  if (player.out) { try { player.out.disconnect(); } catch { } player.out = null; }
+  player.ctx = null;
   clearInterval(player.tm); player.key = ''; player.p = 0; player.failing = false; musicPaint();
 }
 /* Vorschau: kein Netz, also ein kurzer erzeugter Beispiel-Ton statt eines echten Songs */
+function actx() {
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  try { if (!player.actx || player.actx.state === 'closed') player.actx = new AC(); player.actx.resume?.().catch(() => { }); } catch { return null; }
+  return player.actx;
+}
+function synthRun(ctx, out, t0, len) {          // Fortschritt und Ende für erzeugte Töne
+  player.ctx = ctx; player.out = out; const w0 = Date.now();
+  player.tm = setInterval(() => {
+    if (ctx.state !== 'running' && Date.now() - w0 > 1500) return musicStop();
+    player.p = (ctx.currentTime - t0) / len; if (player.p >= 1.03) musicEnded(); else musicPaint();
+  }, 100);
+}
 function demoTune(n) {
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-  const ctx = new AC(), out = ctx.createGain(), step = .24, len = 12, t0 = ctx.currentTime + .05;
+  const ctx = actx(); if (!ctx) return false;
+  const out = ctx.createGain(), step = .24, len = 12, t0 = ctx.currentTime + .05;
   const scale = [[0, 4, 7, 11], [0, 3, 7, 10], [0, 5, 7, 12], [0, 2, 7, 9], [0, 3, 5, 10]][n % 5], base = [220, 196, 247, 175, 208][n % 5];
   out.gain.value = .14; out.connect(ctx.destination);
   for (let i = 0; i < len / step; i++) {
@@ -752,9 +972,50 @@ function demoTune(n) {
     e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + .02); e.gain.exponentialRampToValueAtTime(.001, t + step * 1.9);
     o.connect(e); e.connect(out); o.start(t); o.stop(t + step * 2);
   }
-  player.ctx = ctx;
-  player.tm = setInterval(() => { player.p = (ctx.currentTime - t0) / len; if (player.p >= 1) musicStop(); else musicPaint(); }, 200);
+  synthRun(ctx, out, t0, len);
   return true;
+}
+function fxPlay(id) {
+  const ctx = actx(), fx = FX[id]; if (!ctx || !fx) return false;
+  const out = ctx.createGain(), cmp = ctx.createDynamicsCompressor(), t0 = ctx.currentTime + .06;
+  out.gain.value = .6; out.connect(cmp); cmp.connect(ctx.destination);
+  fx.f(ctx, out, t0); synthRun(ctx, cmp, t0, fx.d);
+  return true;
+}
+/* Eigene Ansicht zum Aussuchen: Suche, Vorauswahl nach Richtung, Sounds. Links anhören, rechts hinzufügen. */
+function openMusicPicker(onPick) {
+  const sh = openSheet({ title: 'Musik', full: true });
+  const cats = PREVIEW ? [['demo', 'Beispiele'], ['fx', 'Sounds']] : [CHARTS[0], ['fx', 'Sounds'], ...CHARTS.slice(1)];
+  let cat = cats[0][0], list = [], seq = 0, timer = 0;
+  sh.body.innerHTML = `<div class="search" style="margin-top:0">${ic('search')}<input id="mp-q" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Song oder Artist suchen" aria-label="Song oder Artist suchen"></div>
+    <div class="chips" id="mp-cats" role="group" aria-label="Vorauswahl">${cats.map(([id, n]) => `<button type="button" class="chip" data-cat="${id}">${id === 'fx' ? ic('smile') : ''}${n}</button>`).join('')}</div><div id="mp-list" aria-live="polite"></div>`;
+  const qi = $('#mp-q', sh.body), box = $('#mp-list', sh.body);
+  const show = (state, hint) => {
+    if (/^s:/.test(player.key)) musicStop();
+    box.innerHTML = state === 'load' ? '<p class="hint" style="padding-top:14px">Lädt …</p>' : state ? `<p class="hint" style="padding-top:14px">${state}</p>` : list.map((m, i) => musicRow('s:' + i, m, i)).join('') + `<p class="hint" style="padding-top:12px">${hint}</p>`;
+    musicPaint();
+  };
+  const load = () => {
+    clearTimeout(timer); const my = ++seq, q = qi.value.trim(), searching = q.length >= 2;
+    for (const b of sh.body.querySelectorAll('[data-cat]')) b.classList.toggle('on', !searching && b.dataset.cat === cat);
+    if (!searching && cat === 'fx') { list = Object.keys(FX).map(fxSong); return show('', 'Die Sounds macht die App selbst. Links anhören, rechts hinzufügen.'); }
+    if (!searching && cat === 'demo') { list = DEMO_SONGS; return show('', 'In der Vorschau gibt es nur Beispiel-Töne. In der echten App stehen hier die Charts und du suchst echte Songs.'); }
+    show('load');
+    timer = setTimeout(async () => {
+      try {
+        const r = searching ? await songSearch(q) : await songCharts(CHARTS.find(c => c[0] === cat)[2]); if (my !== seq) return;
+        list = r; show(r.length ? '' : searching ? 'Nichts gefunden. Probier Titel und Artist.' : 'Hier ist gerade nichts. Such oben nach einem Song oder nimm einen Sound.', searching ? 'Links anhören, rechts hinzufügen.' : 'Aktuelle Charts aus Deutschland von Apple Music. Links anhören, rechts hinzufügen.');
+      } catch { if (my === seq) show(searching ? 'Die Songsuche ist gerade nicht erreichbar. Versuch es gleich nochmal oder nimm einen Sound.' : 'Die Vorauswahl lädt gerade nicht. Such oben nach einem Song oder nimm einen Sound.'); }
+    }, searching ? 450 : 0);
+  };
+  qi.addEventListener('input', load);
+  qi.addEventListener('keydown', e => { if (e.key === 'Enter') qi.blur(); });
+  sh.body.addEventListener('click', e => {
+    const c = e.target.closest('[data-cat]'); if (c) { cat = c.dataset.cat; qi.value = ''; box.scrollTop = 0; load(); }
+    const pk = e.target.closest('[data-pick]'); if (pk && list[+pk.dataset.pick]) { const m = list[+pk.dataset.pick]; sh.close(); onPick({ ...m }); }
+  });
+  sh.onClose = () => { clearTimeout(timer); seq++; if (/^s:/.test(player.key)) musicStop(); };
+  load();
 }
 async function musicFail(key) {
   if (player.key !== key || player.failing) return;
@@ -768,20 +1029,65 @@ async function musicFail(key) {
   }
   if (player.key === key) { musicStop(); toast('Der Song lässt sich gerade nicht abspielen.'); }
 }
-function musicToggle(key) {
-  const m = mReg.get(key); if (!m) return;
-  if (player.key === key) return musicStop();
-  musicStop(); player.key = key; musicPaint();
-  if (m.u.startsWith('demo:')) { if (!demoTune(+m.u.slice(5))) { musicStop(); toast('Dein Browser spielt hier keinen Ton ab.'); } return; }
+function musicEnded() { const k = player.key; musicStop(); if (k) player.skip = k; autoMusicSoon(); }   // zu Ende gespielt: nicht von selbst nochmal
+function audioEl() {
   if (!player.audio) {
     const a = player.audio = new Audio(); a.preload = 'none';
     a.addEventListener('timeupdate', () => { if (!player.key) return; player.p = a.currentTime / (isFinite(a.duration) && a.duration ? a.duration : 30); musicPaint(); });
-    a.addEventListener('ended', musicStop);
+    a.addEventListener('ended', musicEnded);
     a.addEventListener('error', () => { if (player.key) musicFail(player.key); });
   }
-  player.audio.src = m.u;
-  player.audio.play().catch(e => { if (e?.name !== 'AbortError') musicFail(key); });
+  return player.audio;
 }
+function musicStart(key, auto) {
+  const m = mReg.get(key); if (!m) return;
+  musicStop(); player.key = key; musicPaint();
+  if (m.u.startsWith('fx:') || m.u.startsWith('demo:')) {
+    if (!(m.u.startsWith('fx:') ? fxPlay(m.u.slice(3)) : demoTune(+m.u.slice(5)))) { musicStop(); if (!auto) toast('Dein Browser spielt hier keinen Ton ab.'); }
+    return;
+  }
+  const a = audioEl(); a.src = m.u;
+  a.play().then(() => { player.unlocked = true; }).catch(e => {
+    if (e?.name === 'AbortError') return;
+    if (auto && e?.name === 'NotAllowedError') { player.unlocked = false; if (player.key === key) musicStop(); return; }   // Browser will erst einen Fingertipp
+    musicFail(key);
+  });
+}
+function musicToggle(key) {
+  if (player.key === key) { player.skip = key; return musicStop(); }
+  player.skip = ''; musicStart(key, false);
+}
+/* Musik läuft im Feed von selbst: Es spielt der Beitrag, dessen Musikzeile ganz im Bild ist (der mittigste).
+   Browser lassen Ton erst nach einem Fingertipp zu, deshalb schaltet der erste Tipp irgendwo in der App den Ton frei. */
+let silence = '', autoRaf = 0;
+function silenceUrl() {
+  if (silence) return silence;
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), put = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  put(0, 'RIFF'); v.setUint32(4, 36 + n, true); put(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); put(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+  return silence = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function unlockAudio(e) {
+  if (player.unlocked) return;
+  actx();
+  if (player.key || e.target?.closest?.('[data-act=music]')) return;      // ein echter Start schaltet selbst frei
+  const a = audioEl(); a.src = silenceUrl();
+  a.play().then(() => { player.unlocked = true; if (!player.key) a.pause(); autoMusicSoon(); }).catch(() => { });
+}
+for (const ev of ['pointerup', 'touchend', 'click', 'keydown']) document.addEventListener(ev, unlockAudio, true);
+const autoMusicSoon = () => { if (!autoRaf) autoRaf = requestAnimationFrame(() => { autoRaf = 0; autoMusic(); }); };
+function autoMusic() {
+  if (ui.tab !== 'feed' || sheets.length || document.hidden) return;
+  const sc = $('#v-feed'); if (!sc) return;
+  const vr = sc.getBoundingClientRect(), mid = (vr.top + vr.bottom) / 2, vis = new Map();
+  for (const el of sc.querySelectorAll('#feed-list .music')) { const r = el.getBoundingClientRect(); if (r.height && r.top >= vr.top && r.bottom <= vr.bottom) vis.set(el.dataset.mk, Math.abs((r.top + r.bottom) / 2 - mid)); }
+  if (player.key.startsWith('log:') && !vis.has(player.key)) musicStop();           // aus dem Bild gescrollt
+  if (player.skip && !vis.has(player.skip)) player.skip = '';
+  if (player.key || !player.unlocked || muted()) return;
+  const best = [...vis].filter(([k]) => k !== player.skip).sort((a, b) => a[1] - b[1])[0];
+  if (best) musicStart(best[0], true);
+}
+document.addEventListener('scroll', e => { if (e.target?.id === 'v-feed') autoMusicSoon(); }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) autoMusicSoon(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && player.key) musicStop(); });
 function setHTML(el, html) { if (!el || el.__h === html) return false; el.__h = html; el.innerHTML = html; return true; }
 let toastT = 0;
@@ -801,7 +1107,7 @@ function openSheet({ title, full, cls, sticky } = {}) {
   wrap.innerHTML = `<div class="sheet${full ? ' full' : ''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet-head"><h2>${esc(title)}</h2><button class="icon-btn" data-close aria-label="Schließen">${ic('x')}</button></div><div class="sheet-body${cls ? ' ' + cls : ''}"></div></div>`;
   const sh = {
     wrap, body: $('.sheet-body', wrap), onClose: null, refresh: null,
-    close() { if (!wrap.isConnected) return; sh.onClose?.(); wrap.remove(); const i = sheets.indexOf(sh); if (i >= 0) sheets.splice(i, 1); }
+    close() { if (!wrap.isConnected) return; sh.onClose?.(); wrap.remove(); const i = sheets.indexOf(sh); if (i >= 0) sheets.splice(i, 1); autoMusicSoon(); }
   };
   wrap.addEventListener('click', e => { if ((e.target === wrap && !sticky) || e.target.closest('[data-close]')) sh.close(); });
   app.appendChild(wrap); sheets.push(sh);
@@ -869,7 +1175,7 @@ async function geoSearch(q, near, kind) {
     if (!r.ok) throw 0;
     return (await r.json()).features.map(f => {
       const p = f.properties || {}, street = [p.street, p.housenumber].filter(Boolean).join(' ');
-      return { n: p.name || street || p.city || q, a: [p.name ? street : '', p.district, p.city || p.county, p.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '), la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], k: kindFromOsm(p.osm_key, p.osm_value) };
+      return { n: p.name || street || p.city || q, a: [p.name ? street : '', p.district, p.city || p.county, p.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '), la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], k: kindFromOsm(p.osm_key, p.osm_value), i: iconFromOsm(p.osm_key, p.osm_value) };
     });
   };
   try {
@@ -879,7 +1185,7 @@ async function geoSearch(q, near, kind) {
   } catch {
     try {
       const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=de&q=${encodeURIComponent(q)}`);
-      return (await r.json()).map(x => ({ n: x.name || String(x.display_name).split(',')[0], a: String(x.display_name).split(',').slice(1, 4).join(',').trim(), la: +x.lat, lo: +x.lon, k: kindFromOsm(x.category, x.type) }));
+      return (await r.json()).map(x => ({ n: x.name || String(x.display_name).split(',')[0], a: String(x.display_name).split(',').slice(1, 4).join(',').trim(), la: +x.lat, lo: +x.lon, k: kindFromOsm(x.category, x.type), i: iconFromOsm(x.category, x.type) }));
     } catch { return []; }
   }
 }
@@ -908,7 +1214,7 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
     </div>
     <div class="field" id="pp-namef" hidden><label class="lbl" for="pp-name">Name des Ortes</label><input id="pp-name" type="text" maxlength="60" autocomplete="off"></div>`;
   const q = $('#pp-q', host), sugEl = $('#pp-sug', host), hint = $('#pp-hint', host), nameF = $('#pp-namef', host), nameI = $('#pp-name', host), lbl = $('#pp-lbl', host);
-  let sel = null, marker = null, sug = [], token = 0, addr = '', dead = false;
+  let sel = null, marker = null, sug = [], token = 0, addr = '', dead = false, icon = '';
   const setKind = k => {
     kind = KINDS[k] ? k : 'chill';
     lbl.textContent = label || KINDS[kind].q;
@@ -954,6 +1260,7 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
     else setHint('Punkt passt nicht? Zieh ihn oder tipp woanders hin.');
   }
   async function tapNew(la, lo) {
+    icon = '';
     const my = ++token; pickNew(la, lo, nameI.value, '', true);
     const r = await geoReverse(la, lo);
     if (my !== token || !r || !sel || sel.spotId) return;
@@ -965,7 +1272,7 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
     const use = e.target.closest('#pp-use'); if (use) pickSpot(use.dataset.id);
     if (e.target.closest('#pp-loc')) locate((la, lo) => tapNew(la, lo));
     const sb = e.target.closest('[data-sug]');
-    if (sb) { const x = sug[+sb.dataset.sug]; if (x.spotId) pickSpot(x.spotId); else { token++; pickNew(x.la, x.lo, x.n, x.a, true); useKind(x.k); } q.value = ''; }
+    if (sb) { const x = sug[+sb.dataset.sug]; if (x.spotId) pickSpot(x.spotId); else { token++; pickNew(x.la, x.lo, x.n, x.a, true); useKind(x.k); icon = x.i || ''; } q.value = ''; }
   });
   let deb = 0;
   const showSug = () => {
@@ -983,14 +1290,14 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
     }, 380);
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (sug.length) $('[data-sug="0"]', sugEl)?.click(); } });
-  if (start) tapNew(start.la, start.lo);
+  if (start) { if (start.n) { pickNew(start.la, start.lo, String(start.n).slice(0, 60), start.a || '', true); icon = start.i || ''; } else tapNew(start.la, start.lo); }
   return {
-    setKind,
+    setKind: k => { icon = ''; setKind(k); },          // Art von Hand geändert: Symbol der Art gilt
     value() {
       if (!sel) return { err: 'Wo war das? Such den Ort oder setz einen Punkt auf die Karte.' };
       if (sel.spotId) return { spotId: sel.spotId };
       const n = nameI.value.trim(); if (!n) { nameI.focus(); return { err: 'Gib dem Ort noch einen Namen.' }; }
-      return { spot: { n: n.slice(0, 60), la: +sel.la.toFixed(6), lo: +sel.lo.toFixed(6), ...(addr ? { a: addr.slice(0, 120) } : {}), ...(kind !== 'chill' ? { k: kind } : {}) } };
+      return { spot: { n: n.slice(0, 60), la: +sel.la.toFixed(6), lo: +sel.lo.toFixed(6), ...(addr ? { a: addr.slice(0, 120) } : {}), ...(kind !== 'chill' ? { k: kind } : {}), ...(ICON_OK.includes(icon) && icon !== KINDS[kind].ic ? { i: icon } : {}) } };
     },
     destroy() { dead = true; token++; untile(); setTimeout(() => { try { map.remove(); } catch { } }, 400); }
   };
@@ -1026,8 +1333,8 @@ function openLogForm(o = {}) {
   let photo = edit?.p ? { state: 'keep' } : { state: 'none' };
   const goLabel = edit ? 'Speichern' : 'Posten';
   sh.body.innerHTML = `<form class="form" novalidate>
-    ${fixed ? `<div class="fixedspot">${ic(KINDS[kind].ic)}<span>${esc(S.spots[fixed]?.n || 'Ort')}</span></div>` : `
-      <div><div class="seg" role="group" aria-label="Was willst du bewerten?">${KIND_ORDER.map(k => `<button type="button" data-k="${k}">${KINDS[k].one}</button>`).join('')}</div></div>
+    ${fixed ? `<div class="fixedspot">${ic(spotIcon(fixed))}<span>${esc(S.spots[fixed]?.n || 'Ort')}</span></div>` : `
+      <div><div class="seg" role="group" aria-label="Was willst du bewerten?">${KIND_ORDER.map(k => `<button type="button" data-k="${k}">${ic(KINDS[k].ic)}${KINDS[k].one}</button>`).join('')}</div></div>
       <div class="form" id="lf-pp"></div>`}
     <div class="field"><label class="lbl" for="lf-title">Titel</label><input id="lf-title" type="text" maxlength="50" autocomplete="off" value="${esc(edit?.h || '')}" placeholder="z. B. Grillabend am See"><p class="hint">Steht groß über deinem Beitrag. Ohne Titel steht dort der Name des Ortes.</p></div>
     <div class="field"><span class="lbl">Wie war\u2019s?</span><div class="starrow" id="lf-stars"></div></div>
@@ -1050,35 +1357,17 @@ function openLogForm(o = {}) {
   const pp = fixed ? null : placePicker($('#lf-pp', form), { start: o.start, kind, onKind: applyKind });
   applyKind(kind);
   const si = starInput($('#lf-stars', form), edit ? stOf(edit) : 0);
-  sh.onClose = () => { pp?.destroy(); clearTimeout(mTimer); if (/^(sel|s:)/.test(player.key)) musicStop(); };
-  /* Musik: Song suchen, anhören, anhängen */
-  let music = songClean(edit?.m), mOpen = false, mRes = [], mTimer = 0, mSeq = 0;
+  sh.onClose = () => { pp?.destroy(); if (/^(sel|s:)/.test(player.key)) musicStop(); };
+  /* Musik: eigene Ansicht zum Aussuchen, hier nur die Wahl */
+  let music = songClean(edit?.m);
   const mv = $('#lf-music', form);
-  const drawRes = state => {
-    const box = $('#lf-mres', form); if (!box) return;
-    if (/^s:/.test(player.key)) musicStop();
-    box.innerHTML = state === 'load' ? '<p class="hint">Sucht …</p>' : state === 'err' ? '<p class="hint">Die Songsuche ist gerade nicht erreichbar. Versuch es gleich nochmal.</p>' : state === 'none' ? '<p class="hint">Nichts gefunden. Probier Titel und Artist.</p>'
-      : mRes.map((m, i) => musicRow('s:' + i, m, i)).join('') + (mRes.length ? `<p class="hint">${PREVIEW ? 'In der Vorschau gibt es nur Beispiel-Töne. In der echten App suchst du hier echte Songs.' : 'Links anhören, auf den Namen tippen zum Nehmen.'}</p>` : '');
-    musicPaint();
-  };
   const drawMusic = () => {
-    if (/^(sel|s:)/.test(player.key)) musicStop();
-    mv.innerHTML = music ? musicRow('sel', music) + `<div class="photoin"><button type="button" class="btn ghost small" id="lf-mchange">Anderer Song</button><button type="button" class="btn ghost small danger" id="lf-nomusic">Entfernen</button></div>`
-      : mOpen ? `<input type="search" id="lf-mq" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="Song oder Artist suchen" aria-label="Song oder Artist suchen"><div id="lf-mres" aria-live="polite"></div>`
-      : `<div class="photoin"><button type="button" class="btn ghost small" id="lf-addmusic">${ic('note')}Song hinzufügen</button></div><p class="hint">Ein Ausschnitt von 30 Sekunden, den alle im Feed antippen können.</p>`;
-    if (!music && mOpen) { mRes = PREVIEW ? DEMO_SONGS : []; drawRes(''); $('#lf-mq', form).focus({ preventScroll: true }); }
+    if (player.key === 'sel') musicStop();
+    mv.innerHTML = music ? musicRow('sel', music) + `<div class="photoin"><button type="button" class="btn ghost small" id="lf-mchange">Ändern</button><button type="button" class="btn ghost small danger" id="lf-nomusic">Entfernen</button></div>`
+      : `<div class="photoin"><button type="button" class="btn ghost small" id="lf-addmusic">${ic('note')}Song oder Sound hinzufügen</button></div><p class="hint">Charts, Suche oder ein lustiger Sound. Alle können es im Feed antippen.</p>`;
     musicPaint();
-  };
-  const runSearch = q => {
-    clearTimeout(mTimer); const seq = ++mSeq;
-    if (q.length < 2) { mRes = PREVIEW ? DEMO_SONGS : []; return drawRes(''); }
-    mTimer = setTimeout(async () => {
-      drawRes('load');
-      try { const r = await songSearch(q); if (seq !== mSeq) return; mRes = r; drawRes(r.length ? '' : 'none'); } catch { if (seq === mSeq) drawRes('err'); }
-    }, 450);
   };
   drawMusic();
-  form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'lf-mq') { e.preventDefault(); e.target.blur(); } });
   const fail = m => { err.textContent = m; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); };
   const idle = () => { busy = false; go.disabled = false; go.textContent = goLabel; };
   const drawPhoto = async () => {
@@ -1121,17 +1410,16 @@ function openLogForm(o = {}) {
     }
     multi['logs/' + lid] = log;
     if (o.wishId && S.wishes[o.wishId]) multi['wishes/' + o.wishId + '/done'] = lid;
-    if (await commit(multi)) { sh.close(); toast(edit ? 'Gespeichert.' : 'Gepostet.'); if (!edit) { for (const x of sheets.slice()) x.close(); ui.feedKind = ''; switchTab('feed'); $('#v-feed').scrollTop = 0; } }
+    if (await commit(multi)) { sh.close(); toast(edit ? 'Gespeichert.' : 'Gepostet.'); if (!edit) { for (const x of sheets.slice()) x.close(); ui.feedKind = ''; ui.feedWho = ''; switchTab('feed'); $('#v-feed').scrollTop = 0; } }
     else idle();
   }
-  form.addEventListener('input', e => { err.hidden = true; if (e.target.id === 'lf-mq') runSearch(e.target.value.trim()); });
+  form.addEventListener('input', () => { err.hidden = true; });
   form.addEventListener('click', e => {
     if (!e.target.closest('#lf-go,#lf-mark')) err.hidden = true;
     const kb = e.target.closest('[data-k]'); if (kb) { applyKind(kb.dataset.k); pp?.setKind(kind); }
     const w = e.target.closest('[data-u]'); if (w) w.setAttribute('aria-pressed', w.getAttribute('aria-pressed') !== 'true');
-    const pk = e.target.closest('[data-pick]'); if (pk && mRes[+pk.dataset.pick]) { music = mRes[+pk.dataset.pick]; mOpen = false; drawMusic(); }
-    if (e.target.closest('#lf-addmusic,#lf-mchange')) { music = null; mOpen = true; drawMusic(); }
-    if (e.target.closest('#lf-nomusic')) { music = null; mOpen = false; drawMusic(); }
+    if (e.target.closest('#lf-addmusic,#lf-mchange')) { if (player.key === 'sel') musicStop(); openMusicPicker(m => { music = songClean(m); drawMusic(); }); }
+    if (e.target.closest('#lf-nomusic')) { music = null; drawMusic(); }
     if (e.target.closest('#lf-nophoto')) { photo = { state: edit?.p ? 'removed' : 'none' }; drawPhoto(); }
     if (e.target.closest('#lf-mark')) save(true);
   });
@@ -1150,7 +1438,7 @@ function openSpotSheet(sid) {
     const canDel = s.by === cfg.me && !list.length && !Object.values(S.wishes).some(w => w && w.s === sid);
     const la = +s.la, lo = +s.lo;
     if (setHTML(sh.body, `
-      <p class="sub" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${kindTag(k)}${s.a ? esc(s.a) : ''}</p>
+      <div class="symrow">${sym(spotIcon(sid))}<p class="sub" style="display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap">${kindTag(k, sid) || `<span class="tag">Treffen</span>`}${s.a ? esc(s.a) : ''}</p></div>
       <div class="spotscore">${st.n ? `<span class="big">${num(st.avg)}</span><div>${stars(Math.round(st.avg))}<div class="sub">${st.n === 1 ? 'eine Bewertung' : st.n + ' Bewertungen'}</div></div>` : `<div class="sub">Markiert von ${esc(P(s.by).n)}, noch nicht bewertet.</div>`}</div>
       <div class="rowbtns">
         <button class="btn primary" data-act="ratespot" data-id="${esc(sid)}">${mineRated ? 'Nochmal bewerten' : 'Bewerten'}</button>
@@ -1283,25 +1571,29 @@ async function openPhoto(lid) {
 }
 
 /* ---------- Wishlist ---------- */
-function openWishForm(owner) {
+function openWishForm(owner, start) {
   const mine = owner === cfg.me;
   const sh = openSheet({ title: mine ? 'Wunsch auf meine Liste' : `Vorschlag für ${P(owner).n}`, full: true, sticky: true });
   sh.body.innerHTML = `<form class="form" novalidate>
     <div class="field"><label class="lbl" for="wf-x">Worauf hast du Bock?</label><textarea id="wf-x" rows="3" maxlength="200" placeholder="z. B. Minigolf und danach Döner"></textarea></div>
     <div><button type="button" class="btn ghost small" id="wf-add">${ic('pin')}Ort dazu</button></div>
     <div class="form" id="wf-pp" hidden></div>
+    <div class="field"><label class="lbl" for="wf-at">Termin, wenn du willst</label><input id="wf-at" type="datetime-local"><p class="hint">Datum und Uhrzeit, falls es schon feststeht. Geht auch später.</p></div>
     <p class="err" id="wf-err" role="alert" hidden></p>
     <button class="btn primary block" type="submit">${mine ? 'Auf meine Liste' : 'Vorschlagen'}</button>
   </form>`;
   const form = $('form', sh.body), err = $('#wf-err', form); let pp = null, busy = false;
   sh.onClose = () => pp?.destroy();
-  $('#wf-add', form).onclick = e => { e.currentTarget.parentElement.hidden = true; const h = $('#wf-pp', form); h.hidden = false; pp = placePicker(h, { label: 'Wo soll\u2019s hingehen?' }); };
+  const addPlace = st => { $('#wf-add', form).parentElement.hidden = true; const h = $('#wf-pp', form); h.hidden = false; pp = placePicker(h, { label: 'Wo soll\u2019s hingehen?', start: st, kind: KINDS[st?.k] ? st.k : 'chill' }); };
+  $('#wf-add', form).onclick = () => addPlace();
+  if (start) addPlace(start);
   form.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return; err.hidden = true;
     const x = $('#wf-x', form).value.trim(), multi = {}; let sid = '';
     if (pp) { const v = pp.value(); if (v.err) { err.textContent = v.err; err.hidden = false; return; } if (v.spotId) sid = v.spotId; else { sid = newId(); multi['spots/' + sid] = { ...v.spot, by: cfg.me, t: Date.now() }; } }
     if (!x && !sid) { err.textContent = 'Schreib rein, worauf du Bock hast.'; err.hidden = false; return; }
-    const w = { o: owner, by: cfg.me, t: Date.now(), in: { [cfg.me]: Date.now() } }; if (x) w.x = x.slice(0, 200); if (sid) w.s = sid;
+    const at = $('#wf-at', form).value; if (at && !okAt(at)) { err.textContent = 'Der Termin braucht Datum und Uhrzeit.'; err.hidden = false; return; }
+    const w = { o: owner, by: cfg.me, t: Date.now(), in: { [cfg.me]: Date.now() } }; if (x) w.x = x.slice(0, 200); if (sid) w.s = sid; if (at) w.at = at;
     multi['wishes/' + newId()] = w; busy = true;
     if (await commit(multi)) { sh.close(); toast(mine ? 'Steht auf deiner Liste.' : `Vorschlag ist raus. ${P(owner).n} kann ihn annehmen.`); } else busy = false;
   });
@@ -1403,6 +1695,7 @@ function activity() {
       for (const u in (w.in && typeof w.in === 'object' ? w.in : {})) if (u !== me && u !== w.by && S.people[u]) ev.push({ t: (w.in[u] > 1 ? +w.in[u] : 0) || +w.t || 0, by: u, k: 'in', x: what, wish: id });
     } else if (w.by === me && w.ok && S.people[w.o]) ev.push({ t: (w.ok > 1 ? +w.ok : 0) || +w.t || 0, by: w.o, k: 'ok', x: what, wish: id });
   }
+  for (const u of Object.keys(S.people)) if (u !== me && okId(u) && frOut(u, me)) ev.push({ t: +S.fr[u][me] || 0, by: u, k: 'fr', back: frOut(me, u) && (+S.fr[me][u] || 0) <= (+S.fr[u][me] || 0) });
   return ev.sort((a, b) => b.t - a.t).slice(0, 80);
 }
 function openActivity() {
@@ -1419,6 +1712,7 @@ function openActivity() {
         : e.k === 'rate' ? ['spot', e.spot, `${who} hat ${esc(S.spots[e.spot]?.n || 'einen Ort')} auch bewertet`, `Note ${num(e.st)}`]
         : e.k === 'sug' ? ['gowish', '', `${who} schlägt dir vor: „${esc(cut(e.x))}“`, 'Wishlist']
         : e.k === 'in' ? ['gowish', '', `${who} ist dabei: „${esc(cut(e.x))}“`, 'Wishlist']
+        : e.k === 'fr' ? ['who', e.by, e.back ? `${who} hat dich zurückgeaddet. Ihr seid jetzt Freunde.` : `${who} hat dich geaddet.`, 'Freunde']
         : ['who', e.by, `${who} hat deinen Vorschlag angenommen: „${esc(cut(e.x))}“`, 'Wishlist'];
       return `<button class="act${e.t > prev ? ' new' : ''}" data-act="${act}" data-id="${esc(id)}">${avatar(e.by, 40)}<span class="act-main"><span class="act-text">${text}</span><span class="sub">${e.t ? esc(ago(e.t)) + ' · ' : ''}${sub}</span></span></button>`;
     }).join('') : `<div class="empty"><p>Noch nichts. Sobald jemand auf deine Beiträge reagiert, sie kommentiert oder bei deinen Wünschen mitmacht, steht es hier.</p></div>`);
@@ -1427,29 +1721,46 @@ function openActivity() {
 }
 /* Kopf eines Profils: Bild, Name, Beschreibung, drei Zahlen */
 function profileHead(uid, own) {
-  const p = P(uid), st = personStats(uid);
-  return `<div class="phead">${avatar(uid, 84)}${own ? `<button class="btn ghost small" data-act="profile">${ic('edit')}Bearbeiten</button>` : `<button class="btn ghost small" data-act="chat" data-id="${esc(uid)}">${ic('send')}Nachricht</button>`}</div>
+  const p = P(uid), st = personStats(uid), ch = chillOf(uid), nfr = friendsOf(uid).length;
+  return `<div class="phead">${avatar(uid, 84)}${own ? `<button class="btn ghost small" data-act="profile">${ic('edit')}Bearbeiten</button>` : `<div class="pacts">${frButton(uid)}<button class="btn ghost small" data-act="chat" data-id="${esc(uid)}">${ic('send')}Nachricht</button></div>`}</div>
     ${own && canPin() && !hasPin(uid) ? `<button class="notice" data-act="profile"><b>Noch keine PIN.</b> Leg eine fest, sonst kommst du nach einem Geräte- oder Browserwechsel nicht mehr in dein Profil.</button>` : ''}
     <h2 class="pname">${esc(p.n)}</h2>
     ${p.bio ? `<p class="pbio">${esc(p.bio)}</p>` : own ? '<p class="pbio muted">Noch keine Beschreibung. Tipp auf „Bearbeiten“.</p>' : ''}
-    <div class="statrow"><div class="stat"><b>${st.n}</b><span>${st.n === 1 ? 'Beitrag' : 'Beiträge'}</span></div><div class="stat"><b>${st.n ? num(st.avg) : '–'}</b><span>Schnitt</span></div><div class="stat"><b class="txt">${esc(S.spots[st.fav]?.n || '–')}</b><span>Lieblingsort</span></div></div>`;
+    <div class="statrow"><div class="stat"><b>${st.n}</b><span>${st.n === 1 ? 'Beitrag' : 'Beiträge'}</span></div><button class="stat" data-act="friends" data-id="${esc(uid)}" aria-label="${nfr} Freunde. Antippen für die Liste."><b>${nfr}</b><span>${nfr === 1 ? 'Freund' : 'Freunde'}</span></button><button class="stat" data-act="chill" data-id="${esc(uid)}" aria-label="Chill Level ${ch.lvl}, ${esc(ch.name)}. Antippen für Details."><b>${ch.lvl}</b><span>Chill Level</span><i class="lvlbar"><i style="width:${Math.round((ch.xp - ch.from) / (ch.to - ch.from) * 100)}%"></i></i></button></div>
+    ${S.spots[st.fav] ? `<button class="favline" data-act="spot" data-id="${esc(st.fav)}">${ic(spotIcon(st.fav))}<span>Lieblingsspot</span><b>${esc(S.spots[st.fav].n)}</b></button>` : ''}`;
 }
 function wishHTML(id, w, showOwner) {
   const ins = Object.keys(w.in && typeof w.in === 'object' ? w.in : {}).filter(u => S.people[u]), amIn = ins.includes(cfg.me);
   const sp = w.s && S.spots[w.s], mine = w.o === cfg.me, canDel = w.by === cfg.me || mine, pend = isPend(w), other = w.by !== w.o;
+  const at = okAt(w.at) ? w.at : '', past = at && atPast(at), soon = at && !past && atSoon(at), canAt = canDel && !w.done;
   return `<div class="wish${w.done ? ' done' : ''}${pend ? ' pending' : ''}">
     ${showOwner ? `<div class="eyebrow">${avatar(w.o, 22)}<button class="name" data-act="who" data-id="${esc(w.o)}">${esc(P(w.o).n)}</button><span>hat Bock auf</span></div>` : ''}
     <div class="wish-top"><div>${w.x ? `<p class="wish-text">${esc(w.x)}</p>` : ''}${!w.x && !sp ? '<p class="wish-text muted">Ort gelöscht</p>' : ''}</div>${canDel && !(pend && mine) ? `<button class="icon-btn" data-act="wishdel" data-id="${esc(id)}" aria-label="Wunsch löschen">${ic('trash')}</button>` : ''}</div>
-    ${sp ? `<button class="spotchip" data-act="spot" data-id="${esc(w.s)}">${ic(KINDS[kindOf(w.s)].ic)}${esc(sp.n)}</button>` : ''}
+    ${sp ? `<button class="spotchip" data-act="spot" data-id="${esc(w.s)}">${ic(spotIcon(w.s))}${esc(sp.n)}</button>` : ''}
+    ${at ? `<${canAt ? `button data-act="wishat" data-id="${esc(id)}" aria-label="Termin ändern: ${esc(fmtAt(at))}"` : 'p'} class="wish-at${soon ? ' soon' : ''}${past ? ' past' : ''}">${ic('cal')}<span>${esc(fmtAt(at))}${past ? ' · vorbei' : ''}</span></${canAt ? 'button' : 'p'}>` : ''}
     <div class="wish-meta">${other ? `${avatar(w.by, 18)}Vorschlag von ${esc(w.by === cfg.me ? 'dir' : P(w.by).n)} · ` : ''}${esc(ago(w.t))}${w.done ? ' · erledigt' : pend ? (mine ? '' : ` · wartet auf ${esc(P(w.o).n)}`) : other ? ' · angenommen' : ''}</div>
     ${ins.length && !w.done ? `<div class="wish-in"><span class="avs">${ins.slice(0, 6).map(u => avatar(u, 24)).join('')}</span><span>Dabei: ${esc(ins.map(u => u === cfg.me ? 'du' : P(u).n).join(', '))}</span></div>` : ''}
     <div class="wish-actions">
       ${w.done ? (okId(w.done) && S.logs[w.done] ? `<button class="pill" data-act="comments" data-id="${esc(w.done)}">Zum Beitrag</button>` : '')
       : pend && mine ? `<button class="btn primary small" data-act="wishok" data-id="${esc(id)}">${ic('check')}Annehmen</button><button class="btn ghost small" data-act="wishno" data-id="${esc(id)}">Ablehnen</button>`
-      : `<button class="pill${amIn ? ' on' : ''}" data-act="wishin" data-id="${esc(id)}" aria-pressed="${amIn}">${amIn ? ic('check') + 'Du bist dabei' : 'Bin dabei'}</button>${pend || !(mine || amIn) ? '' : `<button class="pill" data-act="wishdone" data-id="${esc(id)}" style="margin-left:auto">Gemacht, posten</button>`}`}
+      : `<button class="pill${amIn ? ' on' : ''}" data-act="wishin" data-id="${esc(id)}" aria-pressed="${amIn}">${amIn ? ic('check') + 'Du bist dabei' : 'Bin dabei'}</button>${canAt && !at ? `<button class="pill" data-act="wishat" data-id="${esc(id)}">${ic('cal')}Termin</button>` : ''}${pend || !(mine || amIn) ? '' : `<button class="pill" data-act="wishdone" data-id="${esc(id)}" style="margin-left:auto">Gemacht, posten</button>`}`}
     </div></div>`;
 }
-const wishesOf = uid => { const rk = w => w.done ? 2 : isPend(w) ? 0 : 1; return Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o === uid).sort((a, b) => rk(a[1]) - rk(b[1]) || (+b[1].t || 0) - (+a[1].t || 0)); };
+const atKey = w => okAt(w.at) && !atPast(w.at) ? new Date(w.at).getTime() : Infinity;          // anstehende Termine zuerst, der nächste oben
+const wishesOf = uid => { const rk = w => w.done ? 2 : isPend(w) ? 0 : 1; return Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o === uid).sort((a, b) => rk(a[1]) - rk(b[1]) || (atKey(a[1]) < atKey(b[1]) ? -1 : atKey(a[1]) > atKey(b[1]) ? 1 : 0) || (+b[1].t || 0) - (+a[1].t || 0)); };
+function openWishAt(id) {
+  const w = S.wishes[id]; if (!w || !(w.o === cfg.me || w.by === cfg.me)) return;
+  const sh = openSheet({ title: 'Termin' }), cur = okAt(w.at) ? w.at : '';
+  sh.body.innerHTML = `<form class="form" novalidate><div class="field"><label class="lbl" for="wa-at">Wann?</label><input id="wa-at" type="datetime-local" value="${esc(cur)}"></div><p class="err" id="wa-err" role="alert" hidden></p>
+    <div class="rowbtns">${cur ? '<button type="button" class="btn ghost danger" id="wa-del" style="flex:1">Termin entfernen</button>' : ''}<button class="btn primary" type="submit" style="flex:1">Speichern</button></div></form>`;
+  const form = $('form', sh.body), err = $('#wa-err', form);
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); const v = $('#wa-at', form).value;
+    if (!okAt(v)) { err.textContent = 'Wähl Datum und Uhrzeit.'; err.hidden = false; return; }
+    if (S.wishes[id] && await commit({ [`wishes/${id}/at`]: v })) { sh.close(); toast('Termin steht: ' + fmtAt(v)); }
+  });
+  const del = $('#wa-del', form); if (del) del.onclick = async () => { if (S.wishes[id] && await commit({ [`wishes/${id}/at`]: null })) sh.close(); };
+}
 /* Profil von jemand anderem */
 function openProfileSheet(uid) {
   if (!S.people[uid]) return toast('Das Profil gibt\u2019s nicht mehr.');
@@ -1477,9 +1788,9 @@ function renderTop() {
 function renderFeed() {
   const el = $('#v-feed');
   if (!el.__built) { el.innerHTML = '<div id="feed-head"></div><div id="feed-list"></div><div id="feed-empty"></div>'; el.__built = true; }
-  const all = logsArr(), list = all.filter(([, l]) => !ui.feedKind || kindOf(l.s) === ui.feedKind);
+  const all = logsArr(), list = all.filter(([, l]) => (!ui.feedKind || kindOf(l.s) === ui.feedKind) && (!ui.feedWho || l.by === cfg.me || isFriend(cfg.me, l.by)));
   setHTML($('#feed-head', el), all.length ? `<div class="chips">
-      <button class="chip${!ui.feedKind ? ' on' : ''}" data-act="feedall">Alle</button>
+      <button class="chip${!ui.feedKind && !ui.feedWho ? ' on' : ''}" data-act="feedall">Alle</button><button class="chip${ui.feedWho ? ' on' : ''}" data-act="feedwho" aria-pressed="${!!ui.feedWho}">${ic('ucheck')}Freunde</button><span class="sep"></span>
       ${KIND_ORDER.map(k => `<button class="chip${ui.feedKind === k ? ' on' : ''}" data-act="feedkind" data-id="${k}">${KINDS[k].many}</button>`).join('')}
     </div>` : '');
   /* Beiträge einzeln aktualisieren: Das Kommentarfeld unter jedem Beitrag bleibt stehen, auch wenn live etwas Neues reinkommt. */
@@ -1495,18 +1806,85 @@ function renderFeed() {
     if (listEl.children[i] !== a) listEl.insertBefore(a, listEl.children[i] || null);
   });
   for (const a of have.values()) a.remove();
-  setHTML($('#feed-empty', el), !all.length ? `<div class="empty"><h2>Noch nichts gepostet.</h2><p>Bewerte den ersten Ort, egal ob Treffen, Restaurant, Kiosk oder Supermarkt: Sterne, Review, Foto. Alle sehen es sofort und können reagieren und kommentieren.</p><button class="btn primary" data-act="add">${ic('plus')}Ersten Beitrag posten</button></div>`
-    : !list.length ? `<div class="empty"><p>Hier gibt\u2019s noch nichts.</p></div>` : '');
+  setHTML($('#feed-empty', el), !all.length ? `<div class="empty"><h2>Noch nichts gepostet.</h2><p>Bewerte den ersten Ort, egal ob Treffen, Restaurant, Kiosk, Tanke oder Supermarkt: Sterne, Review, Foto. Alle sehen es sofort und können reagieren und kommentieren.</p><button class="btn primary" data-act="add">${ic('plus')}Ersten Beitrag posten</button></div>`
+    : !list.length ? `<div class="empty"><p>${ui.feedWho && !friendsOf(cfg.me).length ? 'Du hast noch keine Freunde. Adde Leute im Reiter „Leute“. Adden sie zurück, stehen ihre Beiträge hier.' : 'Hier gibt\u2019s noch nichts.'}</p></div>` : '');
 }
 let M = null, Mlayer = null, Msig = '', Mfit = false, Mmoved = false;
+/* Orte aus OpenStreetMap als kleine Symbole auf der Karte (über den Dienst Overpass). Erst ab nahem Zoom, höchstens 90 auf einmal. */
+const POI = {
+  resto: { n: 'Restaurant', ic: 'fork', k: 'resto' }, cafe: { n: 'Café', ic: 'cup', k: 'resto' }, bar: { n: 'Bar oder Kneipe', ic: 'glass', k: 'chill' },
+  markt: { n: 'Supermarkt', ic: 'cart', k: 'markt' }, kiosk: { n: 'Kiosk', ic: 'shop', k: 'kiosk' }, fuel: { n: 'Tankstelle', ic: 'fuel', k: 'kiosk' },
+  stage: { n: 'Theater', ic: 'mask', k: 'chill' }, kino: { n: 'Kino', ic: 'film', k: 'chill' }, park: { n: 'Park', ic: 'tree', k: 'chill' }
+};
+const poiType = t => t.shop === 'supermarket' ? 'markt' : t.shop === 'kiosk' || t.shop === 'convenience' ? 'kiosk' : t.amenity === 'fuel' ? 'fuel' : t.amenity === 'restaurant' || t.amenity === 'fast_food' ? 'resto' : t.amenity === 'cafe' ? 'cafe'
+  : t.amenity === 'bar' || t.amenity === 'pub' || t.amenity === 'biergarten' ? 'bar' : t.amenity === 'theatre' ? 'stage' : t.amenity === 'cinema' ? 'kino' : t.leisure === 'park' ? 'park' : '';
+const POI_ZOOM = 16; let Mpoi = null, poiSeq = 0, poiTimer = 0, poiBox = null, poiList = [], poiState = '';
+const poiOn = () => LS.get('cb.poi') !== '0';
+async function overpass(q) {
+  let last;
+  for (const host of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 9000);
+    try { const r = await fetch(host + '?data=' + encodeURIComponent(q), { signal: ac.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); const d = await r.json(); if (Array.isArray(d?.elements)) return d.elements; throw new Error('Form'); }
+    catch (e) { last = e; } finally { clearTimeout(tm); }
+  }
+  throw last;
+}
+const poiLoadSoon = () => { clearTimeout(poiTimer); poiTimer = setTimeout(poiLoad, 500); };
+async function poiLoad() {
+  if (!M || !Mpoi || PREVIEW) return;
+  if (!poiOn() || M.getZoom() < POI_ZOOM) { poiSeq++; poiState = poiOn() ? 'far' : 'off'; return poiDraw(); }
+  const b = M.getBounds();
+  if (poiBox && poiBox.contains(b)) { if (poiState !== 'load') poiState = ''; return poiDraw(); }
+  const pb = b.pad(.35), my = ++poiSeq, box = [pb.getSouth(), pb.getWest(), pb.getNorth(), pb.getEast()].map(v => v.toFixed(5)).join(',');
+  poiState = 'load'; poiHint();
+  try {
+    const els = await overpass(`[out:json][timeout:10];(nwr["shop"~"^(supermarket|kiosk|convenience)$"]["name"](${box});nwr["amenity"~"^(restaurant|fast_food|cafe|fuel|theatre|cinema|bar|pub|biergarten)$"]["name"](${box});nwr["leisure"="park"]["name"](${box}););out center 400;`);
+    if (my !== poiSeq) return;
+    poiList = els.map(x => {
+      const t = x && typeof x.tags === 'object' && x.tags || {}, ty = poiType(t), la = +(x.lat ?? x.center?.lat), lo = +(x.lon ?? x.center?.lon);
+      return ty && typeof t.name === 'string' && t.name && isFinite(la) && isFinite(lo) ? { ty, n: t.name.slice(0, 60), la, lo, a: [[t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' '), t['addr:city']].filter(Boolean).join(', ').slice(0, 120) } : null;
+    }).filter(Boolean);
+    poiBox = pb; poiState = '';
+  } catch { if (my !== poiSeq) return; poiState = 'err'; }
+  poiDraw();
+}
+function poiHint() {
+  const el = $('#v-map'); if (!el) return; const h = $('.poihint', el), b = $('.poibtn', el); if (!h || !b) return;
+  const rank = ui.mapMode === 'rank', txt = poiState === 'far' ? 'Näher ranzoomen, dann erscheinen Orte' : poiState === 'load' ? 'Orte laden …' : poiState === 'err' ? 'Orte laden gerade nicht' : '';
+  h.textContent = txt; h.hidden = rank || !txt; b.hidden = rank; b.setAttribute('aria-pressed', poiOn()); b.classList.toggle('off', !poiOn());
+}
+let poiSig = '';
+function poiDraw() {
+  if (!M || !Mpoi) return;
+  let show = [];
+  if (poiOn() && M.getZoom() >= POI_ZOOM && poiList.length) {
+    const c = M.getCenter(), spots = Object.values(S.spots).filter(x => x && isFinite(x.la) && isFinite(x.lo));
+    show = poiList.filter(p => !spots.some(x => dist(p.la, p.lo, +x.la, +x.lo) < 30)).sort((a, b) => dist(c.lat, c.lng, a.la, a.lo) - dist(c.lat, c.lng, b.la, b.lo)).slice(0, 90);
+  }
+  const sig = show.map(p => p.ty + p.la + ',' + p.lo).sort().join('|');
+  if (sig !== poiSig || !sig) {
+    poiSig = sig; Mpoi.clearLayers();
+    for (const p of show) L.marker([p.la, p.lo], { icon: L.divIcon({ className: 'pinwrap', html: `<span class="poi" data-ty="${p.ty}">${ic(POI[p.ty].ic)}</span>`, iconSize: [26, 26] }), title: p.n, zIndexOffset: -500, keyboard: false }).addTo(Mpoi).on('click', e => { L.DomEvent.stop(e); openPoi(p); });
+  }
+  poiHint();
+}
+function openPoi(p) {
+  const t = POI[p.ty], sh = openSheet({ title: p.n });
+  sh.body.innerHTML = `<div class="symrow">${sym(t.ic)}<p class="sub" style="display:flex;gap:4px 8px;align-items:center;flex-wrap:wrap"><span class="tag">${ic(t.ic)}${t.n}</span>${esc(p.a)}</p></div>
+    <p class="hint" style="margin:10px 0 18px">Noch nicht bei Chillcheck. Name und Lage kommen aus OpenStreetMap.</p>
+    <div class="rowbtns"><button class="btn primary" id="poi-rate" style="flex:1">Bewerten</button><button class="btn ghost" id="poi-wish" style="flex:1">${ic('wish')}Wishlist</button></div>`;
+  const st = { la: p.la, lo: p.lo, n: p.n, a: p.a, k: t.k, i: t.ic };
+  $('#poi-rate', sh.body).onclick = () => { sh.close(); openLogForm({ start: st, kind: t.k }); };
+  $('#poi-wish', sh.body).onclick = () => { sh.close(); openWishForm(cfg.me, st); };
+}
 function renderMap() {
   const el = $('#v-map');
   if (!M) {
-    el.innerHTML = `<div id="map"></div><div class="seg" role="group" aria-label="Ansicht"><button data-act="mapmode" data-m="map">Karte</button><button data-act="mapmode" data-m="rank">Rangliste</button></div><button class="icon-btn solid locate" data-act="locate" aria-label="Zu meinem Standort">${ic('loc')}</button><div class="rank" hidden></div>`;
+    el.innerHTML = `<div id="map"></div><div class="seg" role="group" aria-label="Ansicht"><button data-act="mapmode" data-m="map">Karte</button><button data-act="mapmode" data-m="rank">Rangliste</button></div><button class="icon-btn solid locate" data-act="locate" aria-label="Zu meinem Standort">${ic('loc')}</button><button class="icon-btn solid poibtn" data-act="poi" aria-label="Orte aus OpenStreetMap ein- oder ausblenden">${ic('layers')}</button><p class="poihint" hidden></p><div class="rank" hidden></div>`;
     M = L.map($('#map', el), { zoomControl: false });
     const lp = lastPos(), sv = startView();
     if (lp) { M.setView(lp, 15); Mfit = true; } else if (sv) { M.setView([sv[0], sv[1]], sv[2]); Mfit = true; } else M.setView([51.16, 10.45], 6);
-    tiles(M); Mlayer = L.layerGroup().addTo(M);
+    tiles(M); poiSig = ''; Mpoi = L.layerGroup().addTo(M); Mlayer = L.layerGroup().addTo(M); poiBox = null; poiList = []; M.on('moveend', poiLoadSoon);
     Mmoved = false; M.getContainer().addEventListener('pointerdown', () => { Mmoved = true; }, { passive: true });
     showMe(true, true);          // Karte startet am eigenen Standort (fragt beim ersten Mal nach der Freigabe)
     M.on('moveend', () => { const c = M.getCenter(); LS.set('cb.view.' + cfg.crew, JSON.stringify([+c.lat.toFixed(5), +c.lng.toFixed(5), M.getZoom()])); });
@@ -1519,11 +1897,11 @@ function renderMap() {
   el.querySelectorAll(':scope > .seg [data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === ui.mapMode));
   const rank = $('.rank', el); rank.hidden = ui.mapMode !== 'rank'; $('.locate', el).hidden = ui.mapMode === 'rank';
   const rows = Object.entries(S.spots).filter(([id, s]) => okId(id) && s && isFinite(s.la) && isFinite(s.lo)).map(([id, s]) => ({ id, s, k: kindOf(id), ...spotStats(id), w: openWishesAt(id).length }));
-  const sig = JSON.stringify(rows.map(r => [r.id, r.s.n, r.s.la, r.s.lo, r.k, r.n, r.avg, r.w]));
+  const sig = JSON.stringify(rows.map(r => [r.id, r.s.n, r.s.la, r.s.lo, r.k, r.n, r.avg, r.w, spotIcon(r.id)]));
   if (sig !== Msig) {
-    Msig = sig; Mlayer.clearLayers();
+    Msig = sig; Mlayer.clearLayers(); setTimeout(poiDraw);
     for (const r of rows) {
-      const icon = r.n ? pinIcon(num(r.avg), '', r.k !== 'chill' ? ic(KINDS[r.k].ic) : '<span class="s"></span>') : pinIcon(r.w ? 'Wunsch' : 'neu', 'todo', r.k !== 'chill' ? ic(KINDS[r.k].ic) : r.w ? ic('wish') : '');
+      const icon = r.n ? pinIcon(num(r.avg), '', ic(spotIcon(r.id))) : pinIcon(r.w ? 'Wunsch' : 'neu', 'todo', ic(spotIcon(r.id)));
       L.marker([+r.s.la, +r.s.lo], { icon, title: r.s.n, zIndexOffset: r.n ? 100 : 0 }).addTo(Mlayer).on('click', e => { L.DomEvent.stop(e); openSpotSheet(r.id); });
     }
     if (!Mfit && rows.length) {
@@ -1532,7 +1910,7 @@ function renderMap() {
       else { const mid = a => a.sort((x, y) => x - y)[Math.floor(a.length / 2)]; M.setView([mid(rows.map(r => +r.s.la)), mid(rows.map(r => +r.s.lo))], 12); }
     }
   }
-  M.invalidateSize();
+  M.invalidateSize(); poiHint(); if (ui.mapMode === 'map') poiLoadSoon();
   if (ui.mapMode === 'rank') {
     const mine = rows.filter(r => r.k === ui.rankKind);
     const rated = mine.filter(r => r.n).sort((a, b) => b.avg - a.avg || b.n - a.n), open = mine.filter(r => !r.n);
@@ -1545,7 +1923,7 @@ function renderMap() {
 function renderWish() {
   const el = $('#v-wish'), mineTab = ui.wishTab !== 'others';
   const mine = wishesOf(cfg.me), nPend = mine.filter(([, w]) => isPend(w)).length;
-  const others = Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o !== cfg.me && !w.done && S.people[w.o]).sort((a, b) => (+b[1].t || 0) - (+a[1].t || 0));
+  const others = Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o !== cfg.me && !w.done && S.people[w.o]).sort((a, b) => (atKey(a[1]) < atKey(b[1]) ? -1 : atKey(a[1]) > atKey(b[1]) ? 1 : 0) || (+b[1].t || 0) - (+a[1].t || 0));
   setHTML(el, `<div class="wishhead"><h2>Chill-Wishlist</h2></div>
     <div class="seg line" role="group" aria-label="Welche Wünsche"><button class="${mineTab ? 'on' : ''}" data-act="wishtab" data-id="mine">Meine${mine.filter(([, w]) => !w.done).length ? ` <small>${mine.filter(([, w]) => !w.done).length}</small>` : ''}</button><button class="${mineTab ? '' : 'on'}" data-act="wishtab" data-id="others">Von anderen${others.length ? ` <small>${others.length}</small>` : ''}</button></div>
     ${mineTab ? `<p class="muted intro">${nPend ? `${nPend === 1 ? 'Ein Vorschlag wartet' : nPend + ' Vorschläge warten'} auf dich. Annehmen oder ablehnen.` : 'Worauf du Bock hast. Alle sehen\u2019s, können dabei sein und dir was vorschlagen.'}</p>
@@ -1554,7 +1932,7 @@ function renderWish() {
       : `<p class="muted intro">Sag, dass du dabei bist. Vorschlagen kannst du im jeweiligen Profil.</p>
         ${others.length ? others.map(([id, w]) => wishHTML(id, w, true)).join('') : '<div class="empty" style="padding-top:16px"><p>Die anderen haben gerade nichts offen.</p></div>'}`}`);
 }
-const personRow = u => { const n = personStats(u).n, p = P(u); return `<button class="member" data-act="who" data-id="${esc(u)}">${avatar(u, 46)}<span style="flex:1;min-width:0"><b>${esc(p.n)}</b>${p.bio ? `<span class="sub">${esc(p.bio)}</span>` : ''}</span><span class="cnt">${n === 1 ? '1 Beitrag' : n + ' Beiträge'}</span></button>`; };
+const personRow = u => { const n = personStats(u).n, p = P(u); return `<div class="member"><button class="m-open" data-act="who" data-id="${esc(u)}">${avatar(u, 46)}<span style="flex:1;min-width:0"><b>${esc(p.n)}</b>${p.bio ? `<span class="sub">${esc(p.bio)}</span>` : ''}<span class="sub cnt">Level ${chillOf(u).lvl} · ${n === 1 ? '1 Beitrag' : n + ' Beiträge'}</span></span></button>${frButton(u, 'pill')}</div>`; };
 function renderPeople() {
   const el = $('#v-people');
   if (!el.__built) {
@@ -1565,7 +1943,8 @@ function renderPeople() {
   const q = ui.peopleQ.trim().toLowerCase();
   const all = Object.keys(S.people).filter(u => okId(u) && u !== cfg.me).sort((a, b) => P(a).n.localeCompare(P(b).n));
   const list = q ? all.filter(u => (P(u).n + ' ' + P(u).bio).toLowerCase().includes(q)) : all;
-  setHTML($('#plist', el), list.length ? `<p class="sub count">${list.length === 1 ? '1 Profil' : list.length + ' Profile'}</p>` + list.map(personRow).join('')
+  const req = q ? [] : frRequests(), rest = list.filter(u => !req.includes(u));          // wer dich adden will, steht nur oben, nicht doppelt
+  setHTML($('#plist', el), list.length ? (req.length ? `<h3 class="sec" id="fr-req" style="margin-top:20px">Will dich adden</h3>` + req.map(personRow).join('') : '') + (rest.length ? `<p class="sub count">${rest.length === 1 ? '1 Profil' : rest.length + ' Profile'}</p>` + rest.map(personRow).join('') : '')
     : all.length ? `<div class="empty"><p>Niemand gefunden für „${esc(ui.peopleQ.trim())}“.</p></div>`
     : `<div class="empty"><p>Noch niemand außer dir. Schick den Link rum, dann tauchen hier alle auf.</p><button class="btn ghost small" data-act="sharetab">Zum Link</button></div>`);
 }
@@ -1621,8 +2000,10 @@ function renderAll() {
   renderTop(); RENDER[ui.tab]();
   const bd = $('#wish-badge'), nb = Object.values(S.wishes).filter(w => w && typeof w === 'object' && w.o === cfg.me && isPend(w)).length;
   if (bd) { bd.hidden = !nb; bd.textContent = nb; bd.setAttribute('aria-label', nb + ' offene Vorschläge'); }
+  const pb = $('#people-badge'), nr = frRequests().length;
+  if (pb) { pb.hidden = !nr; pb.textContent = nr; pb.setAttribute('aria-label', nr + ' wollen dich adden'); }
   for (const sh of sheets.slice()) sh.refresh?.();
-  musicPaint();
+  musicPaint(); autoMusicSoon();
 }
 function switchTab(t) {
   if (player.key && ui.tab !== t) musicStop();
@@ -1644,7 +2025,7 @@ function shell() {
     <nav class="tabs" aria-label="Bereiche">
       <button class="tab" data-act="tab" data-tab="feed">${ic('feed')}Feed</button>
       <button class="tab" data-act="tab" data-tab="map">${ic('map')}Karte</button>
-      <button class="tab" data-act="tab" data-tab="people">${ic('search')}Leute</button>
+      <button class="tab" data-act="tab" data-tab="people">${ic('search')}Leute<span class="badge" id="people-badge" hidden></span></button>
       <button class="tab" data-act="tab" data-tab="wish">${ic('wish')}Wishlist<span class="badge" id="wish-badge" hidden></span></button>
       <button class="tab" data-act="tab" data-tab="profil">${ic('user')}Profil</button>
     </nav>`;
@@ -1659,7 +2040,15 @@ const ACT = {
   add: () => openLogForm(),
   spot: b => openSpotSheet(b.dataset.id),
   who: b => { const id = b.dataset.id; if (id === cfg.me) { for (const s of sheets.slice()) s.close(); ui.meTab = 'posts'; switchTab('profil'); $('#v-profil').scrollTop = 0; } else openProfileSheet(id); },
-  feedall: () => { ui.feedKind = ''; renderAll(); },
+  feedall: () => { ui.feedKind = ''; ui.feedWho = ''; renderAll(); },
+  feedwho: () => { ui.feedWho = ui.feedWho ? '' : 'fr'; renderAll(); },
+  friends: b => openFriends(b.dataset.id),
+  fradd: async b => {
+    const u = b.dataset.id, st = frState(u); if (!S.people[u] || st === 'me') return;
+    if (st === 'none' || st === 'got') { if (await commit({ [`fr/${cfg.me}/${u}`]: Date.now() })) toast(st === 'got' ? `Du und ${P(u).n} seid jetzt Freunde.` : `Geaddet. Addet ${P(u).n} zurück, seid ihr Freunde.`); }
+    else if (st === 'sent') { if (await ask('Anfrage zurückziehen?', 'Zurückziehen')) commit({ [`fr/${cfg.me}/${u}`]: null }); }
+    else if (await ask(`${P(u).n} als Freund entfernen?`, 'Entfernen')) commit({ [`fr/${cfg.me}/${u}`]: null, [`fr/${u}/${cfg.me}`]: null });
+  },
   metab: b => { ui.meTab = b.dataset.id; renderAll(); },
   activity: () => openActivity(),
   dms: () => openDMs(),
@@ -1667,6 +2056,7 @@ const ACT = {
   dmdel: async b => { if (await ask('Nachricht löschen?')) commit({ [`dm/${b.dataset.id}/${b.dataset.c}`]: null }); },
   update: () => loadNewest(),
   music: b => musicToggle(b.dataset.mk),
+  mute: () => { muteOn = !muted(); LS.set('cb.mute', muteOn ? '1' : '0'); if (muteOn) musicStop(); else { player.skip = ''; autoMusicSoon(); } musicPaint(); },
   gowish: () => { for (const x of sheets.slice()) x.close(); ui.wishTab = 'mine'; switchTab('wish'); },
   sharetab: () => { ui.meTab = 'more'; switchTab('profil'); },
   wishtab: b => { ui.wishTab = b.dataset.id; renderAll(); },
@@ -1694,6 +2084,9 @@ const ACT = {
   mapmode: b => { ui.mapMode = b.dataset.m; renderAll(); },
   locate: () => showMe(true),
   wishadd: b => openWishForm(S.people[b.dataset.id] ? b.dataset.id : cfg.me),
+  wishat: b => openWishAt(b.dataset.id),
+  chill: b => openChill(b.dataset.id),
+  poi: () => { LS.set('cb.poi', poiOn() ? '0' : '1'); poiBox = null; poiLoad(); toast(poiOn() ? 'Orte aus OpenStreetMap sind an.' : 'Orte sind ausgeblendet.'); },
   wishin: b => { const id = b.dataset.id; if (S.wishes[id]) commit({ [`wishes/${id}/in/${cfg.me}`]: S.wishes[id].in?.[cfg.me] ? null : Date.now() }); },
   wishdone: b => { const w = S.wishes[b.dataset.id]; if (w) openLogForm({ spotId: w.s, wishId: b.dataset.id }); },
   wishdel: async b => { if (await ask('Wunsch löschen?')) commit({ ['wishes/' + b.dataset.id]: null }); },
@@ -1834,7 +2227,7 @@ function readHash() {
 }
 async function boot() {
   be?.stop(); be = null; S = {}; norm(); net = 'wait';
-  if (M) { const old = M; M = null; setTimeout(() => { try { old.remove(); } catch { } }, 400); }
+  if (M) { const old = M; M = null; Mpoi = null; clearTimeout(poiTimer); poiSeq++; setTimeout(() => { try { old.remove(); } catch { } }, 400); }
   readHash();
   cfg.db = normDb(DB_URL) || normDb(LS.get('cb.db'));
   cfg.local = !cfg.db && LS.get('cb.mode') === 'local';
@@ -1842,10 +2235,10 @@ async function boot() {
   cfg.crew = cfg.local ? 'lokal' : 'alle';          // ein gemeinsamer Raum für alle, die die App haben
   if (typeof L === 'undefined') return screen(`<span class="brand">Chillcheck</span><p class="lead">Die Karte konnte nicht geladen werden. Prüf dein Netz und lad die Seite neu.</p><button class="btn primary" onclick="location.reload()">Neu laden</button>`);
   be = cfg.local ? localBackend(cfg.crew) : remoteBackend(cfg.db);
-  if (PREVIEW && cfg.local && (await be.get('d/meta'))?.v !== 6) {          // Beispieldaten, klar als Beispiel markiert
+  if (PREVIEW && cfg.local && (await be.get('d/meta'))?.v !== 7) {          // Beispieldaten, klar als Beispiel markiert
     for (const x of ['cb.local.lokal', 'cb.me.lokal', 'cb.view.lokal']) LS.del(x);
     const t = Date.now(), k = 'beispielkaan', m = 'beispielmert', H = 3600000;
-    await be.patch({ meta: { v: 6 },
+    await be.patch({ meta: { v: 7 },
       ['people/' + k]: { n: 'Kaan (Beispiel)', av: 'a8', bio: 'Beispiel-Profil. Immer hungrig, nie pünktlich.', t }, ['people/' + m]: { n: 'Mert (Beispiel)', av: 'a4', bio: 'Beispiel-Profil. Testet jeden Supermarkt.', t },
       'spots/bsp1': { n: 'Dönerbude am Bahnhof (Beispiel)', la: 51.4779, lo: 7.2169, by: k, t, k: 'resto' },
       'spots/bsp4': { n: 'Kiosk am Park (Beispiel)', la: 51.4835, lo: 7.2095, by: m, t, k: 'kiosk' },
@@ -1854,7 +2247,7 @@ async function boot() {
       'spots/bsp3': { n: 'Supermarkt am Markt (Beispiel)', la: 51.4712, lo: 7.2388, by: m, t, k: 'markt' },
       'logs/bsp1': { s: 'bsp1', by: k, d: today(), st: 8, h: 'Dürüm-Donnerstag', m: DEMO_SONGS[0], r: 'Beispiel-Beitrag: Dürüm stark, Sitzplätze knapp.', w: { [m]: true }, t: t - H },
       'logs/bsp2': { s: 'bsp3', by: m, d: today(), st: 5, r: 'Beispiel-Beitrag: Auswahl okay, Pfandautomat schon wieder kaputt.', t: t - 3 * H },
-      'cm/bsp1/c1': { by: m, x: 'Nächstes Mal zahlst du.', t: t - H / 2 }, 'cm/bsp1/c2': { by: k, x: 'Dafür fahre ich.', re: 'c1', t: t - H / 4 }, 'rx/bsp1': { [m]: { e: '🔥', t: t - H / 3 } },
+      ['fr/' + k + '/' + m]: t, ['fr/' + m + '/' + k]: t, 'cm/bsp1/c1': { by: m, x: 'Nächstes Mal zahlst du.', t: t - H / 2 }, 'cm/bsp1/c2': { by: k, x: 'Dafür fahre ich.', re: 'c1', t: t - H / 4 }, 'rx/bsp1': { [m]: { e: '🔥', t: t - H / 3 } },
       'wishes/bsp1': { o: k, by: k, x: 'Minigolf und danach Döner', s: 'bsp2', in: { [k]: true, [m]: true }, t: t - 2 * H } });
   }
   let cached = false;
@@ -1879,7 +2272,7 @@ async function boot() {
   checkVersion();
   try { if (canPin() && !hasPin(cfg.me) && !sessionStorage.getItem('cb.pinhint')) { sessionStorage.setItem('cb.pinhint', '1'); setTimeout(() => toast('Tipp: Leg im Profil eine PIN fest, dann kommst du überall wieder rein.'), 1500); } } catch { }
   try { if (sessionStorage.getItem('cb.askloc')) { sessionStorage.removeItem('cb.askloc'); switchTab('map'); showMe(true); } } catch { }
-  if (PREVIEW && fresh && S.people.beispielkaan) commit({ 'wishes/bsp2': { o: cfg.me, by: 'beispielkaan', x: 'Beispiel-Vorschlag: Samstag grillen am See', in: { beispielkaan: true }, t: Date.now() - 600000 }, ['dm/' + pidOf('beispielkaan') + '/bsp1']: { by: 'beispielkaan', x: 'Beispiel-Nachricht: Samstag Minigolf?', t: Date.now() - 300000 } });
+  if (PREVIEW && fresh && S.people.beispielkaan) commit({ 'wishes/bsp2': { o: cfg.me, by: 'beispielkaan', x: 'Beispiel-Vorschlag: Samstag grillen am See', in: { beispielkaan: true }, t: Date.now() - 600000 }, ['fr/beispielkaan/' + cfg.me]: Date.now() - 200000, ['dm/' + pidOf('beispielkaan') + '/bsp1']: { by: 'beispielkaan', x: 'Beispiel-Nachricht: Samstag Minigolf?', t: Date.now() - 300000 } });
 }
 addEventListener('hashchange', () => { if (/[#&]db=/.test(location.hash)) boot(); });
 boot();
