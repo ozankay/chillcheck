@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Chillcheck</title>
 <meta name="description" content="Treffen und Supermärkte mit der Crew bewerten: Sterne, Fotos, Karte, Kommentare und Chill-Wishlist.">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
@@ -372,8 +372,6 @@ pre.code{white-space:pre;overflow-x:auto;overflow-wrap:normal;margin:0;font-size
 .sheet-body{overflow-y:auto;padding:6px 22px calc(24px + env(safe-area-inset-bottom));flex:1;min-height:0}
 @keyframes fade{from{opacity:0}}
 @keyframes up{from{transform:translateY(36px);opacity:0}}
-.lightbox{align-items:center;justify-content:center;background:rgba(0,0,0,.95);padding:14px}
-.lightbox img{max-width:100%;max-height:100%;border-radius:2px}
 .toast{position:absolute;left:22px;right:22px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:2000;background:var(--ink);color:var(--bg);padding:13px 18px;border-radius:99px;font-size:14px;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.22);animation:up .2s}
 
 /* Formulare: Linien statt Felder */
@@ -477,7 +475,7 @@ const DB_URL = 'https://chillmaps-57a4a-default-rtdb.europe-west1.firebasedataba
 /* Vorschau-Modus: läuft ohne Firebase, ohne Kartenkacheln und ohne GPS (für die Vorschau in Claude). */
 const PREVIEW = false;
 /* Stand der Datei: bei jeder neuen Fassung hochzählen. Die App prüft damit selbst, ob online schon eine neuere liegt. */
-const VERSION = 19; const VERSION_DATE = '31.12.2026', VERSION_NEW = 'Zweiter Anlauf gegen den abgeschnittenen Bildschirm nach dem Tippen (iPhone)';
+const VERSION = 20; const VERSION_DATE = '01.01.2027', VERSION_NEW = 'Kein Vollbild mehr beim Antippen der Fotos, Treffen-Beitrag startet am Standort, Wünsche mit abgelaufenem Termin verschwinden, erneuter Anlauf gegen den abgeschnittenen Bildschirm';
 
 const app = document.getElementById('app');
 /* Tastatur am Handy. Das iPhone schiebt beim Tippen die ganze Seite nach oben, um das Eingabefeld zu zeigen, und lässt sie
@@ -490,7 +488,10 @@ function fitViewport() {
   if (vv && Math.abs(vv.scale - 1) > .01) return;                       // herangezoomt: nichts anfassen
   const h = Math.round(vv ? vv.height : window.innerHeight); if (!h) return;
   document.documentElement.style.setProperty('--vvh', h + 'px'); document.documentElement.classList.add('vv');
-  document.body.style.top = (vv ? Math.max(0, Math.round(vv.offsetTop)) : 0) + 'px';
+  // Der App-Körper folgt dem sichtbaren Bereich nur, solange ein Feld aktiv ist (Tastatur offen).
+  // Sobald kein Feld mehr aktiv ist, sitzt er wieder ganz oben. Das verhindert das Hängenbleiben nach dem Tippen.
+  const off = (vv && isField(document.activeElement)) ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+  document.body.style.top = off + 'px';
 }
 function resetScroll() {
   if (isField(document.activeElement)) return;
@@ -799,9 +800,10 @@ function openChill(uid) {
   };
   sh.refresh();
 }
-const openWishesAt = sid => Object.values(S.wishes).filter(w => w && w.s === sid && !w.done);
 const okAt = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v) && !isNaN(new Date(v));
 const atPast = v => new Date(v).getTime() < Date.now() - 3 * 3600000;          // drei Stunden nach Beginn gilt der Termin als vorbei
+const wishGone = w => !!w && typeof w === 'object' && okAt(w.at) && atPast(w.at);          // Wunsch mit abgelaufenem Termin: fliegt raus
+const openWishesAt = sid => Object.values(S.wishes).filter(w => w && w.s === sid && !w.done && !wishGone(w));
 const atSoon = v => { const n = new Date(); return v.slice(0, 10) === today() || v.slice(0, 10) === new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).toLocaleDateString('sv-SE'); };          // heute oder morgen
 function fmtAt(v) {
   const d = new Date(v), n = new Date(), day = v.slice(0, 10), tom = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1).toLocaleDateString('sv-SE');
@@ -885,7 +887,7 @@ function postBody(id, l, compact) {
   let photo = ''; const song = songClean(l.m);
   if (l.p) {
     const k2 = pKey(id, l.p), have = photoMem.get(k2), ar = Math.max(.75, Math.min(1.91, +l.ar || 1.33));
-    photo = `<button class="ph" data-act="photo" data-id="${esc(id)}" data-lid="${esc(id)}" data-p="${esc(l.p)}" ${have ? 'data-ok="1"' : ''} style="--ar:${ar};${okImg(l.tn) ? `background-image:url(${l.tn})` : ''}" aria-label="Foto groß ansehen"><img alt="Foto zum Beitrag"${have ? ` src="${have}"` : ''}></button>`;
+    photo = `<div class="ph" data-lid="${esc(id)}" data-p="${esc(l.p)}" ${have ? 'data-ok="1"' : ''} style="--ar:${ar};${okImg(l.tn) ? `background-image:url(${l.tn})` : ''}"><img alt="Foto zum Beitrag"${have ? ` src="${have}"` : ''}></div>`;
   }
   return `<div class="eyebrow">${avatar(l.by, 22)}<button class="name" data-act="who" data-id="${esc(l.by)}">${esc(P(l.by).n)}</button><span>${esc(fmtDate(l.d))}${withs.length ? ' · mit ' + withs.join(', ') : ''}</span></div>
     ${song ? musicLine('log:' + id, song) : ''}
@@ -1280,7 +1282,7 @@ async function geoReverse(la, lo) {
 }
 
 /* ---------- Ort auswählen (Suche + Mini-Karte) ---------- */
-function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
+function placePicker(host, { label, start, kind = 'chill', onKind, autoHere } = {}) {
   host.innerHTML = `
     <div class="field">
       <label class="lbl" for="pp-q" id="pp-lbl"></label>
@@ -1371,6 +1373,7 @@ function placePicker(host, { label, start, kind = 'chill', onKind } = {}) {
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (sug.length) $('[data-sug="0"]', sugEl)?.click(); } });
   if (start) { if (start.n) { pickNew(start.la, start.lo, String(start.n).slice(0, 60), start.a || '', true); icon = start.i || ''; } else tapNew(start.la, start.lo); }
+  else if (autoHere && !PREVIEW && kind === 'chill' && navigator.geolocation) locate((la, lo) => { if (!sel && !dead) tapNew(la, lo); });          // neuer Treffen-Beitrag: direkt den Standort nehmen
   return {
     setKind: k => { icon = ''; setKind(k); },          // Art von Hand geändert: Symbol der Art gilt
     value() {
@@ -1434,7 +1437,7 @@ function openLogForm(o = {}) {
     const wf = $('#lf-withf', form); if (wf) wf.hidden = k === 'markt';          // nur beim Supermarkt fällt „Wer war dabei“ weg
     $('#lf-rev', form).placeholder = KINDS[k].rev;
   };
-  const pp = fixed ? null : placePicker($('#lf-pp', form), { start: o.start, kind, onKind: applyKind });
+  const pp = fixed ? null : placePicker($('#lf-pp', form), { start: o.start, kind, onKind: applyKind, autoHere: !edit && !o.start });
   applyKind(kind);
   const si = starInput($('#lf-stars', form), edit ? stOf(edit) : 0);
   sh.onClose = () => { pp?.destroy(); if (/^(sel|s:)/.test(player.key)) musicStop(); };
@@ -1641,15 +1644,6 @@ async function checkVersion() {
 }
 const loadNewest = () => location.replace(location.pathname + '?v=' + Date.now() + location.hash);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg.me) checkVersion(); });
-async function openPhoto(lid) {
-  const l = S.logs[lid]; if (!l?.p) return;
-  const url = await loadPhoto(lid, l.p); if (!url) return toast('Foto lädt noch oder ist weg.');
-  const wrap = document.createElement('div'); wrap.className = 'sheet-wrap lightbox';
-  wrap.innerHTML = `<img src="${url}" alt="Foto vom Treffen">`;
-  wrap.addEventListener('click', () => wrap.remove());
-  app.appendChild(wrap);
-}
-
 /* ---------- Wishlist ---------- */
 function openWishForm(owner, start) {
   const mine = owner === cfg.me;
@@ -1828,7 +1822,7 @@ function wishHTML(id, w, showOwner) {
     </div></div>`;
 }
 const atKey = w => okAt(w.at) && !atPast(w.at) ? new Date(w.at).getTime() : Infinity;          // anstehende Termine zuerst, der nächste oben
-const wishesOf = uid => { const rk = w => w.done ? 2 : isPend(w) ? 0 : 1; return Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o === uid).sort((a, b) => rk(a[1]) - rk(b[1]) || (atKey(a[1]) < atKey(b[1]) ? -1 : atKey(a[1]) > atKey(b[1]) ? 1 : 0) || (+b[1].t || 0) - (+a[1].t || 0)); };
+const wishesOf = uid => { const rk = w => w.done ? 2 : isPend(w) ? 0 : 1; return Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o === uid && !wishGone(w)).sort((a, b) => rk(a[1]) - rk(b[1]) || (atKey(a[1]) < atKey(b[1]) ? -1 : atKey(a[1]) > atKey(b[1]) ? 1 : 0) || (+b[1].t || 0) - (+a[1].t || 0)); };
 function openWishAt(id) {
   const w = S.wishes[id]; if (!w || !(w.o === cfg.me || w.by === cfg.me)) return;
   const sh = openSheet({ title: 'Termin' }), cur = okAt(w.at) ? w.at : '';
@@ -2004,7 +1998,7 @@ function renderMap() {
 function renderWish() {
   const el = $('#v-wish'), mineTab = ui.wishTab !== 'others';
   const mine = wishesOf(cfg.me), nPend = mine.filter(([, w]) => isPend(w)).length;
-  const others = Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o !== cfg.me && !w.done && S.people[w.o]).sort((a, b) => (atKey(a[1]) < atKey(b[1]) ? -1 : atKey(a[1]) > atKey(b[1]) ? 1 : 0) || (+b[1].t || 0) - (+a[1].t || 0));
+  const others = Object.entries(S.wishes).filter(([id, w]) => okId(id) && w && typeof w === 'object' && w.o !== cfg.me && !w.done && !wishGone(w) && S.people[w.o]).sort((a, b) => (atKey(a[1]) < atKey(b[1]) ? -1 : atKey(a[1]) > atKey(b[1]) ? 1 : 0) || (+b[1].t || 0) - (+a[1].t || 0));
   setHTML(el, `<div class="wishhead"><h2>Chill-Wishlist</h2></div>
     <div class="seg line" role="group" aria-label="Welche Wünsche"><button class="${mineTab ? 'on' : ''}" data-act="wishtab" data-id="mine">Meine${mine.filter(([, w]) => !w.done).length ? ` <small>${mine.filter(([, w]) => !w.done).length}</small>` : ''}</button><button class="${mineTab ? '' : 'on'}" data-act="wishtab" data-id="others">Von anderen${others.length ? ` <small>${others.length}</small>` : ''}</button></div>
     ${mineTab ? `<p class="muted intro">${nPend ? `${nPend === 1 ? 'Ein Vorschlag wartet' : nPend + ' Vorschläge warten'} auf dich. Annehmen oder ablehnen.` : 'Worauf du Bock hast. Alle sehen\u2019s, können dabei sein und dir was vorschlagen.'}</p>
@@ -2075,11 +2069,20 @@ function showMe(follow, quiet) {
 function stopMe() { if (meWatch !== null) { navigator.geolocation.clearWatch(meWatch); meWatch = null; } }
 const RENDER = { feed: renderFeed, map: renderMap, people: renderPeople, wish: renderWish, profil: renderProfile };
 let dirty = false;
-function changed() { if (dirty) return; dirty = true; requestAnimationFrame(() => { dirty = false; renderAll(); }); }
+function changed() { if (dirty) return; dirty = true; requestAnimationFrame(() => { dirty = false; sweepWishes(); renderAll(); }); }
+// Eigene Wünsche mit abgelaufenem Termin aus der Datenbank räumen. Nur der Besitzer räumt seine eigenen, damit sich die Geräte nicht in die Quere kommen.
+let sweepT = 0;
+function sweepWishes() {
+  if (!cfg.me) return;
+  const now = Date.now(); if (now - sweepT < 15000) return; sweepT = now;
+  const kill = {};
+  for (const [id, w] of Object.entries(S.wishes)) if (okId(id) && w && typeof w === 'object' && w.o === cfg.me && wishGone(w)) kill['wishes/' + id] = null;
+  if (Object.keys(kill).length) commit(kill);
+}
 function renderAll() {
   if (!$('.views')) return;
   renderTop(); RENDER[ui.tab]();
-  const bd = $('#wish-badge'), nb = Object.values(S.wishes).filter(w => w && typeof w === 'object' && w.o === cfg.me && isPend(w)).length;
+  const bd = $('#wish-badge'), nb = Object.values(S.wishes).filter(w => w && typeof w === 'object' && w.o === cfg.me && isPend(w) && !wishGone(w)).length;
   if (bd) { bd.hidden = !nb; bd.textContent = nb; bd.setAttribute('aria-label', nb + ' offene Vorschläge'); }
   const pb = $('#people-badge'), nr = frRequests().length;
   if (pb) { pb.hidden = !nr; pb.textContent = nr; pb.setAttribute('aria-label', nr + ' wollen dich adden'); }
@@ -2150,7 +2153,6 @@ const ACT = {
   wishno: async b => { if (await ask('Vorschlag ablehnen? Er verschwindet von deiner Liste.', 'Ablehnen')) commit({ ['wishes/' + b.dataset.id]: null }); },
   react: b => { const id = b.dataset.id, e = b.dataset.e; if (!S.logs[id]) return; ui.rxOpen = ''; commit({ [`rx/${id}/${cfg.me}`]: rxE(S.rx[id]?.[cfg.me]) === e ? null : { e, t: Date.now() } }); },
   comments: b => openComments(b.dataset.id),
-  photo: b => { clearTimeout(photoT); photoT = setTimeout(() => openPhoto(b.dataset.id), 300); },          // kurz warten: Ein zweiter Tipp wäre ein Herz
   logmenu: b => {
     const id = b.dataset.id, sh = openSheet({ title: 'Dein Beitrag' });
     sh.body.innerHTML = `<div class="rowbtns"><button class="btn ghost" id="lm-e" style="flex:1">${ic('edit')}Bearbeiten</button><button class="btn ghost danger" id="lm-d" style="flex:1">${ic('trash')}Löschen</button></div>`;
@@ -2190,8 +2192,8 @@ document.addEventListener('submit', async e => {
   inp.value = '';
   if (!(await commit({ [`cm/${lid}/${newId()}`]: { by: cfg.me, x: x.slice(0, 400), t: Date.now() } }))) inp.value = x;
 });
-/* Doppeltipp auf einen Beitrag (auch aufs Foto): Herz. Knöpfe, Links und Eingabefelder im Beitrag zählen nicht mit. */
-let lastTap = { t: 0, art: null }, photoT = 0;
+/* Doppeltipp auf einen Beitrag (auch aufs Foto): Herz. Knöpfe, Links und Eingabefelder im Beitrag zählen nicht mit. Ein einzelner Tipp aufs Foto macht nichts. */
+let lastTap = { t: 0, art: null };
 function heart(art, x, y) {
   const id = art.dataset.id || art.querySelector('.cbtn')?.dataset.id; if (!id || !S.logs[id]) return;
   const h = document.createElement('span'); h.className = 'heartpop'; h.textContent = '❤️'; h.style.left = x + 'px'; h.style.top = y + 'px'; h.setAttribute('aria-hidden', 'true');
@@ -2204,7 +2206,7 @@ document.addEventListener('click', e => {
   const onPhoto = !!e.target.closest('.ph');
   if (!onPhoto && e.target.closest('button,a,input,textarea,form,label')) return;
   const now = Date.now();
-  if (lastTap.art === art && now - lastTap.t < 340) { lastTap = { t: 0, art: null }; clearTimeout(photoT); e.stopPropagation(); e.preventDefault(); heart(art, e.clientX, e.clientY); }
+  if (lastTap.art === art && now - lastTap.t < 340) { lastTap = { t: 0, art: null }; e.stopPropagation(); e.preventDefault(); heart(art, e.clientX, e.clientY); }
   else lastTap = { t: now, art };
 }, true);
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b, e); });
