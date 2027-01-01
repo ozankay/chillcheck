@@ -40,7 +40,9 @@ html,body{height:100%;overflow:hidden}
 html.vv,html.vv body{height:var(--vvh)}
 .kbpad{padding-bottom:62vh!important}
 body{position:fixed;top:0;left:0;right:0}
-body{margin:0;background:var(--sunk);color:var(--ink);font:400 15.5px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--sunk);color:var(--ink);font:400 15.5px/1.5 var(--font);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+/* Doppeltipp-Zoom von iOS auf der ganzen Oberfläche aus. Scrollen und Pinch-Zoom bleiben, die Karte regelt ihre Gesten selbst. */
+#app,.view,.sheet,.tabbar,button,a,input,textarea,select,label,.field,.adrow,.box,.seg{touch-action:manipulation}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
 a{color:inherit}
@@ -361,6 +363,10 @@ input::-webkit-date-and-time-value{text-align:left}
 .code{font:400 12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--fill);border-radius:4px;padding:11px 13px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 pre.code{white-space:pre;overflow-x:auto;overflow-wrap:normal;margin:0;font-size:12px}
 .rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+.adrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.adrow>.t{flex:1;min-width:0}
+.adrow>.t b{font-weight:600;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adrow>.t span{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Sheets */
 .sheet-wrap{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(0,0,0,.34);animation:fade .2s}
@@ -475,7 +481,8 @@ const DB_URL = 'https://chillmaps-57a4a-default-rtdb.europe-west1.firebasedataba
 /* Vorschau-Modus: läuft ohne Firebase, ohne Kartenkacheln und ohne GPS (für die Vorschau in Claude). */
 const PREVIEW = false;
 /* Stand der Datei: bei jeder neuen Fassung hochzählen. Die App prüft damit selbst, ob online schon eine neuere liegt. */
-const VERSION = 22; const VERSION_DATE = '01.01.2027', VERSION_NEW = 'Beim Treffen steht der Ort automatisch auf deinem aktuellen Standort, nur bei Restaurant, Kiosk und Supermarkt suchst du den Ort selbst';
+const VERSION = 24; const VERSION_DATE = '01.01.2027', VERSION_NEW = 'Kein Doppeltipp-Zoom mehr auf dem ganzen Bildschirm';
+const ADMIN = 'w6t9ckg9243acm';          // nur dieser Account (oz) sieht das Wartungsmenü. Sicht-Riegel, keine echte Sperre (die Datenbank ist offen).
 
 const app = document.getElementById('app');
 /* Tastatur am Handy. Das iPhone schiebt beim Tippen die ganze Seite nach oben, um das Eingabefeld zu zeigen, und lässt sie
@@ -2066,6 +2073,67 @@ function renderPeople() {
     : all.length ? `<div class="empty"><p>Niemand gefunden für „${esc(ui.peopleQ.trim())}“.</p></div>`
     : `<div class="empty"><p>Noch niemand außer dir. Schick den Link rum, dann tauchen hier alle auf.</p><button class="btn ghost small" data-act="sharetab">Zum Link</button></div>`);
 }
+/* ---------- Admin / Wartung (nur für ADMIN sichtbar) ---------- */
+function orphanSpot(patch, sid, skipLog) {          // alten Ort löschen, wenn ihn kein verbleibender Beitrag nutzt
+  if (!sid || patch['spots/' + sid] === null) return;
+  for (const lid in S.logs) { if (lid === skipLog || patch['logs/' + lid] === null) continue; if (S.logs[lid] && S.logs[lid].s === sid) return; }
+  patch['spots/' + sid] = null;
+}
+function delPerson(uid) {
+  const patch = { ['people/' + uid]: null };
+  for (const o in S.fr) { if (o === uid) patch['fr/' + uid] = null; else if (S.fr[o] && S.fr[o][uid]) patch['fr/' + o + '/' + uid] = null; }
+  for (const lid in S.rx) if (S.rx[lid] && S.rx[lid][uid]) patch['rx/' + lid + '/' + uid] = null;
+  for (const lid in S.cm) for (const cid in S.cm[lid]) if (S.cm[lid][cid] && S.cm[lid][cid].by === uid) patch['cm/' + lid + '/' + cid] = null;
+  for (const wid in S.wishes) { const w = S.wishes[wid]; if (!w || typeof w !== 'object') continue; if (w.o === uid || w.by === uid) patch['wishes/' + wid] = null; else if (w.in && w.in[uid]) patch['wishes/' + wid + '/in/' + uid] = null; }
+  for (const th in S.dm) if (th.split('_').indexOf(uid) >= 0) patch['dm/' + th] = null;
+  const orphans = [];
+  for (const lid in S.logs) { const l = S.logs[lid]; if (!l) continue; if (l.by === uid) { patch['logs/' + lid] = null; patch['cm/' + lid] = null; patch['rx/' + lid] = null; if (l.s) orphans.push(l.s); } else if (l.w && l.w[uid]) patch['logs/' + lid + '/w/' + uid] = null; }
+  orphans.forEach(sid => orphanSpot(patch, sid));
+  return commit(patch);
+}
+function adminDelLog(lid) {
+  const l = S.logs[lid]; if (!l) return Promise.resolve(false);
+  const patch = { ['logs/' + lid]: null, ['cm/' + lid]: null, ['rx/' + lid]: null };
+  orphanSpot(patch, l.s, lid);
+  return commit(patch);
+}
+function adminRelocate(lid) {
+  const l = S.logs[lid]; if (!l) return;
+  const sh = openSheet({ title: 'Standort ändern', full: true, sticky: true });
+  sh.body.innerHTML = `<p class="hint">Neuen Ort für „${esc(l.h || S.spots[l.s]?.n || 'Beitrag')}" von ${esc(P(l.by).n)}.</p><div class="form" id="ad-pp"></div><button class="btn primary block" id="ad-save">Standort setzen</button>`;
+  const pp = placePicker($('#ad-pp', sh.body), { kind: KINDS[kindOf(l.s)] ? kindOf(l.s) : 'chill' });
+  sh.onClose = () => pp.destroy();
+  $('#ad-save', sh.body).onclick = async () => {
+    const v = pp.value(); if (v.err) return toast(v.err);
+    const patch = {}, oldS = l.s;
+    if (v.spotId) patch['logs/' + lid + '/s'] = v.spotId;
+    else { const sid = newId(); patch['spots/' + sid] = { ...v.spot, by: l.by, t: Date.now() }; patch['logs/' + lid + '/s'] = sid; }
+    if (oldS && oldS !== v.spotId) orphanSpot(patch, oldS, lid);          // alter Ort weg, wenn ihn sonst keiner nutzt (dieser Beitrag zieht ja um)
+    if (await commit(patch)) { toast('Standort geändert.'); sh.close(); }
+  };
+}
+function openAdmin() {
+  const sh = openSheet({ title: 'Wartung', full: true, sticky: true });
+  const render = () => {
+    const ppl = Object.entries(S.people).filter(([id]) => okId(id) && id !== cfg.me);
+    const logs = logsArr();
+    const cnt = uid => logs.filter(([, l]) => l.by === uid).length;
+    sh.body.innerHTML = `<p class="hint">Nur für dich sichtbar. Änderungen gehen sofort live und lassen sich nicht rückgängig machen.</p>
+      <h3 class="sec">Accounts (${ppl.length})</h3>
+      ${ppl.map(([id, p]) => `<div class="adrow"><div class="t"><b>${esc(p.n)}</b><span>${cnt(id)} Beiträge</span></div><button class="btn ghost small danger" data-del-p="${esc(id)}">Löschen</button></div>`).join('') || '<p class="hint">Keine anderen Accounts.</p>'}
+      <h3 class="sec">Beiträge (${logs.length})</h3>
+      ${logs.map(([id, l]) => `<div class="adrow"><div class="t"><b>${esc(l.h || S.spots[l.s]?.n || 'Beitrag')}</b><span>${esc(P(l.by).n)} · ${esc(S.spots[l.s]?.n || 'ohne Ort')}</span></div><div class="rowbtns"><button class="btn ghost small" data-move="${esc(id)}">Umziehen</button><button class="btn ghost small danger" data-del-l="${esc(id)}">Löschen</button></div></div>`).join('') || '<p class="hint">Keine Beiträge.</p>'}`;
+  };
+  sh.body.addEventListener('click', async e => {
+    const dp = e.target.closest('[data-del-p]');
+    if (dp) { const id = dp.dataset.delP; if (await ask(`Account „${P(id).n}" samt Beiträgen, Kommentaren und Reaktionen löschen?`, 'Löschen')) { if (await delPerson(id)) toast('Account gelöscht.'); } return; }
+    const dl = e.target.closest('[data-del-l]');
+    if (dl) { if (await ask('Beitrag wirklich löschen?', 'Löschen')) { if (await adminDelLog(dl.dataset.delL)) toast('Beitrag gelöscht.'); } return; }
+    const mv = e.target.closest('[data-move]'); if (mv) adminRelocate(mv.dataset.move);
+  });
+  sh.refresh = render;
+  render();
+}
 function renderProfile() {
   const el = $('#v-profil'), tab = ui.meTab === 'more' ? 'more' : 'posts';
   let body;
@@ -2074,6 +2142,7 @@ function renderProfile() {
       : cfg.local ? `<div class="box"><p>Du bist im Demo-Modus. Alles bleibt nur auf diesem Gerät. Damit alle vernetzt sind, brauchst du die Firebase-Datenbank.</p><div class="rowbtns"><button class="btn primary small" data-act="setupfb">Firebase einrichten</button></div><p class="hint">Demo-Beiträge ziehen nicht mit um.</p></div>`
       : `<div class="box"><p>Wer diesen Link öffnet, legt ein Profil an und ist sofort mit allen vernetzt.</p><div class="code">${esc(inviteLink())}</div><div class="rowbtns"><button class="btn primary small" data-act="copyinvite">Link kopieren</button>${navigator.share ? '<button class="btn ghost small" data-act="shareinvite">Teilen</button>' : ''}</div></div>`}
     ${cfg.local ? '' : `<h3 class="sec">Wieder anmelden</h3><div class="box"><p>${hasPin(cfg.me) ? 'Auf einem anderen Gerät oder Browser meldest du dich mit deinem Namen und deiner PIN an.' : 'Leg über „Bearbeiten“ eine PIN fest. Dann meldest du dich überall mit Name und PIN an.'} Der Profil-Code geht als Ersatz auch. Behalt ihn für dich.</p><div class="code">${esc(cfg.me)}</div><div class="rowbtns"><button class="btn ghost small" data-act="copycode">Code kopieren</button></div></div>`}
+    ${cfg.me === ADMIN && !cfg.local && !PREVIEW ? `<h3 class="sec">Admin</h3><div class="box"><p>Nur für dich sichtbar. Accounts und Beiträge verwalten.</p><div class="rowbtns"><button class="btn ghost small" data-act="admin">Wartung öffnen</button></div></div>` : ''}
     <h3 class="sec">Dieses Gerät</h3>
     <div class="rowbtns"><button class="btn ghost small danger" data-act="leave">${PREVIEW ? 'Vorschau zurücksetzen' : 'Abmelden'}</button></div>
     <p class="hint" style="margin-top:16px">${cfg.local ? 'Speicherort: nur dieses Gerät.' : 'Speicherort: ' + esc(cfg.db.replace(/^https?:\/\//, ''))}${PREVIEW ? '' : ' · Karte: OpenStreetMap'}</p>
@@ -2188,6 +2257,7 @@ const ACT = {
   mute: () => { muteOn = !muted(); LS.set('cb.mute', muteOn ? '1' : '0'); if (muteOn) musicStop(); else { player.skip = ''; autoMusicSoon(); } musicPaint(); },
   gowish: () => { for (const x of sheets.slice()) x.close(); ui.wishTab = 'mine'; switchTab('wish'); },
   sharetab: () => { ui.meTab = 'more'; switchTab('profil'); },
+  admin: () => openAdmin(),
   wishtab: b => { ui.wishTab = b.dataset.id; renderAll(); },
   feedkind: b => { ui.feedKind = ui.feedKind === b.dataset.id ? '' : b.dataset.id; renderAll(); },
   rxopen: b => { ui.rxOpen = ui.rxOpen === b.dataset.id ? '' : b.dataset.id; renderAll(); },
