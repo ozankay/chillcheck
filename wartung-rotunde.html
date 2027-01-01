@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chillcheck Wartung · Rotunde</title>
+<style>
+  :root{--bg:#0F0F0F;--card:#161616;--ink:#F4F4F2;--muted:#9A9A97;--line:#2A2A28;--yellow:#FFD60A;--ok:#7CD992;--err:#FF8072}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;padding:20px 18px 60px;-webkit-text-size-adjust:100%}
+  h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.4px}
+  h1 .d{color:var(--yellow)}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px}
+  .row{display:flex;gap:10px;align-items:flex-start}
+  .row .t{flex:1}.row .t b{font-weight:600}.row .t span{display:block;color:var(--muted);font-size:13px}
+  .tag{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:rgba(255,214,10,.15);color:var(--yellow);white-space:nowrap}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input{width:100%;background:#0C0C0C;border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:11px 12px;font:inherit}
+  .coords{display:flex;gap:10px}
+  button{width:100%;border:0;border-radius:99px;padding:15px;font:600 16px/1 inherit;cursor:pointer;margin-top:14px}
+  .primary{background:var(--yellow);color:#111}
+  .go{background:var(--ink);color:#111}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .hint{font-size:13px;color:var(--muted);margin-top:8px}
+  .log{font:13px/1.5 ui-monospace,monospace;color:var(--muted);white-space:pre-wrap;margin-top:10px}
+  .ok{color:var(--ok)}.err{color:var(--err)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+  <h1>Chillcheck <span class="d">Wartung</span></h1>
+  <div class="sub">Einmal-Werkzeug. Es zeigt erst die Vorschau und ändert erst nach deinem Tipp etwas.</div>
+
+  <div class="card">
+    <h2>Was passiert</h2>
+    <div class="row"><div class="t"><b>5,0-Beitrag von Goonlord67</b><span>aktuell „Gilsingstraße 46" — Standort wird geändert</span></div><span class="tag">Umziehen</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Neuer Standort</h2>
+    <label for="addr">Adresse</label>
+    <input id="addr" value="Rotunde, Konrad-Adenauer-Platz 3, 44787 Bochum">
+    <label>Angezeigter Name</label>
+    <input id="name" value="Rotunde Bochum">
+    <label>Gefundener Pin (kannst du anpassen)</label>
+    <div class="coords"><input id="la" placeholder="Breite" inputmode="decimal"><input id="lo" placeholder="Länge" inputmode="decimal"></div>
+    <div class="hint" id="geohint">Tipp „Verorten & Vorschau", dann suche ich die Koordinaten.</div>
+    <button class="primary" id="prev">Verorten &amp; Vorschau</button>
+  </div>
+
+  <div class="card hidden" id="revcard">
+    <h2>Vorschau</h2>
+    <div id="review" class="log"></div>
+    <button class="go" id="go" disabled>Jetzt ausführen</button>
+    <div class="hint">Lässt sich nicht rückgängig machen.</div>
+  </div>
+
+  <div class="log" id="out"></div>
+
+<script>
+const DB = 'https://chillmaps-57a4a-default-rtdb.europe-west1.firebasedatabase.app';
+const LOG = 'myc67erq6yj5zj';          // der 5,0-Beitrag von Goonlord67
+const OWNER = 'cfmc42kkfraj4q';
+const NEW_ADDR = 'Bochum-Mitte';
+const $ = s => document.querySelector(s);
+const out = $('#out');
+const say = (m, c) => { const d = document.createElement('div'); if (c) d.className = c; d.textContent = m; out.appendChild(d); };
+let patch = null;
+
+$('#prev').onclick = async () => {
+  out.innerHTML = ''; $('#revcard').classList.add('hidden'); $('#go').disabled = true;
+  try {
+    let la = parseFloat($('#la').value), lo = parseFloat($('#lo').value);
+    if (!(isFinite(la) && isFinite(lo))) {
+      $('#geohint').textContent = 'Suche Adresse …';
+      try {
+        const r = await fetch('https://photon.komoot.io/api/?limit=1&lang=de&q=' + encodeURIComponent($('#addr').value.trim()));
+        if (!r.ok) throw new Error('Geocoder ' + r.status);
+        const f = (await r.json()).features[0]; if (!f) throw new Error('Adresse nicht gefunden');
+        la = f.geometry.coordinates[1]; lo = f.geometry.coordinates[0];
+        $('#la').value = la.toFixed(6); $('#lo').value = lo.toFixed(6);
+        $('#geohint').textContent = 'Gefunden: ' + (f.properties.name || '') + ' (' + la.toFixed(5) + ', ' + lo.toFixed(5) + '). Stimmt der Pin nicht, trag ihn von Hand ein.';
+      } catch (ge) { $('#geohint').textContent = 'Adress-Suche ging nicht (' + ge.message + '). Trag Breite und Länge von Hand ein (Rotunde liegt ungefähr bei 51.481 / 7.221) und tipp nochmal.'; return; }
+    }
+    const name = $('#name').value.trim() || 'Rotunde Bochum';
+    say('Lade Beitrag …');
+    const l = await (await fetch(DB + '/chillbuch/d/logs/' + LOG + '.json')).json();
+    if (!l) throw new Error('Beitrag nicht gefunden (evtl. schon geändert/gelöscht).');
+    patch = {};
+    const spId = 'rt' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    patch['spots/' + spId] = { n: name, a: NEW_ADDR, la: +la.toFixed(6), lo: +lo.toFixed(6), by: OWNER, t: Date.now() };
+    patch['logs/' + LOG + '/s'] = spId;
+    // alter, dann leerer Ort: nur löschen, wenn ihn kein anderer Beitrag nutzt
+    const oldS = l.s;
+    if (oldS) {
+      const all = await (await fetch(DB + '/chillbuch/d/logs.json?shallow=false')).json();
+      const used = Object.entries(all || {}).some(([id, x]) => id !== LOG && x && x.s === oldS);
+      if (!used) patch['spots/' + oldS] = null;
+    }
+    const rev = $('#review'); rev.textContent = '';
+    const line = (m, c) => { const x = document.createElement('div'); if (c) x.className = c; x.textContent = m; rev.appendChild(x); };
+    line('Neuer Ort „' + name + '" (' + NEW_ADDR + ') wird angelegt.', 'ok');
+    line('Der Beitrag bekommt diesen Ort.');
+    if (patch['spots/' + oldS] === null) line('Der alte, dann leere Ort wird entfernt.');
+    line(''); line('Gesamt: ' + Object.keys(patch).length + ' Änderungen.');
+    $('#revcard').classList.remove('hidden'); $('#go').disabled = false; out.innerHTML = '';
+  } catch (e) { say('Fehler: ' + e.message, 'err'); }
+};
+
+$('#go').onclick = async () => {
+  $('#go').disabled = true; out.innerHTML = ''; say('Schreibe …');
+  try {
+    const res = await fetch(DB + '/chillbuch/d.json', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch) });
+    if (!res.ok) throw new Error(res.status + ' ' + (await res.text()).slice(0, 120));
+    out.innerHTML = ''; say('Fertig. Der Beitrag steht jetzt an der Rotunde.', 'ok'); say('Die App aktualisiert sich von selbst, sonst einmal neu laden.');
+  } catch (e) { say('Fehler beim Schreiben: ' + e.message, 'err'); $('#go').disabled = false; }
+};
+</script>
+</body>
+</html>
