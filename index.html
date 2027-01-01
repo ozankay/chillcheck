@@ -475,7 +475,7 @@ const DB_URL = 'https://chillmaps-57a4a-default-rtdb.europe-west1.firebasedataba
 /* Vorschau-Modus: läuft ohne Firebase, ohne Kartenkacheln und ohne GPS (für die Vorschau in Claude). */
 const PREVIEW = false;
 /* Stand der Datei: bei jeder neuen Fassung hochzählen. Die App prüft damit selbst, ob online schon eine neuere liegt. */
-const VERSION = 20; const VERSION_DATE = '01.01.2027', VERSION_NEW = 'Kein Vollbild mehr beim Antippen der Fotos, Treffen-Beitrag startet am Standort, Wünsche mit abgelaufenem Termin verschwinden, erneuter Anlauf gegen den abgeschnittenen Bildschirm';
+const VERSION = 22; const VERSION_DATE = '01.01.2027', VERSION_NEW = 'Beim Treffen steht der Ort automatisch auf deinem aktuellen Standort, nur bei Restaurant, Kiosk und Supermarkt suchst du den Ort selbst';
 
 const app = document.getElementById('app');
 /* Tastatur am Handy. Das iPhone schiebt beim Tippen die ganze Seite nach oben, um das Eingabefeld zu zeigen, und lässt sie
@@ -1260,43 +1260,64 @@ async function geoSearch(q, near, kind) {
       return { n: p.name || street || p.city || q, a: [p.name ? street : '', p.district, p.city || p.county, p.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(', '), la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], k: kindFromOsm(p.osm_key, p.osm_value), i: iconFromOsm(p.osm_key, p.osm_value) };
     });
   };
+  // Nominatim trifft Hausnummern auf den Punkt genau; Photon ist besser bei Namen und Autovervollständigung.
+  const nominatim = async () => {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=de&q=${encodeURIComponent(q)}`);
+    if (!r.ok) throw 0;
+    return (await r.json()).map(x => {
+      const ad = x.address || {}, street = [ad.road, ad.house_number].filter(Boolean).join(' ');
+      const nm = x.name || (ad.house_number ? street : '') || String(x.display_name).split(',')[0];
+      return { n: nm, a: [street && street !== nm ? street : '', ad.suburb || ad.neighbourhood || ad.city_district, ad.city || ad.town || ad.village, ad.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', '), la: +x.lat, lo: +x.lon, k: kindFromOsm(x.category, x.type), i: iconFromOsm(x.category, x.type) };
+    });
+  };
+  const addr = /\d/.test(q);          // Hausnummer drin -> genaue Adresse gemeint
   try {
+    if (addr) { try { const n = await nominatim(); if (n.length) return n; } catch { } }
     const tags = KINDS[kind]?.osm || []; let res = await photon(tags);
     if (!res.length && tags.length) res = await photon([]);
-    return res;
+    if (res.length) return res;
+    return await nominatim();
   } catch {
-    try {
-      const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&accept-language=de&q=${encodeURIComponent(q)}`);
-      return (await r.json()).map(x => ({ n: x.name || String(x.display_name).split(',')[0], a: String(x.display_name).split(',').slice(1, 4).join(',').trim(), la: +x.lat, lo: +x.lon, k: kindFromOsm(x.category, x.type), i: iconFromOsm(x.category, x.type) }));
-    } catch { return []; }
+    try { return await nominatim(); } catch { return []; }
   }
 }
 async function geoReverse(la, lo) {
   if (PREVIEW) return null;
+  // Erst Nominatim auf Hausnummer-Ebene: gibt die Adresse genau am Punkt, nicht einen benannten Ort daneben.
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=de&lat=${la}&lon=${lo}`);
+    if (!r.ok) throw 0;
+    const ad = (await r.json()).address || {}, street = [ad.road, ad.house_number].filter(Boolean).join(' ');
+    const n = street || ad.amenity || ad.building || ad.shop || '';
+    const a = [ad.suburb || ad.neighbourhood || ad.city_district, ad.city || ad.town || ad.village].filter(Boolean).join(', ');
+    if (n || a) return { n, a };
+  } catch { }
   try {
     const r = await fetch(`https://photon.komoot.io/reverse?lat=${la}&lon=${lo}&lang=de`);
     const p = (await r.json()).features?.[0]?.properties; if (!p) return null;
     const street = [p.street, p.housenumber].filter(Boolean).join(' ');
-    return { n: p.name || street || '', a: [p.name ? street : '', p.district, p.city || p.county].filter(Boolean).join(', ') };
+    return { n: street || p.name || '', a: [p.district, p.city || p.county].filter(Boolean).join(', ') };
   } catch { return null; }
 }
 
 /* ---------- Ort auswählen (Suche + Mini-Karte) ---------- */
-function placePicker(host, { label, start, kind = 'chill', onKind, autoHere } = {}) {
+function placePicker(host, { label, start, kind = 'chill', onKind, lockChill } = {}) {
   host.innerHTML = `
-    <div class="field">
+    <div class="field" id="pp-search">
       <label class="lbl" for="pp-q" id="pp-lbl"></label>
       <div class="pp-row"><input id="pp-q" type="search" enterkeyhint="search" autocomplete="off">
       <button type="button" class="icon-btn solid" id="pp-loc" aria-label="Meinen Standort nehmen">${ic('loc')}</button></div>
       <ul class="pp-sug" id="pp-sug" hidden></ul>
     </div>
+    <p class="hint" id="pp-locked" hidden></p>
     <div class="field">
       <div class="mapbox pp-map" id="pp-map"></div>
       <p class="hint" id="pp-hint"></p>
     </div>
     <div class="field" id="pp-namef" hidden><label class="lbl" for="pp-name">Name des Ortes</label><input id="pp-name" type="text" maxlength="60" autocomplete="off"></div>`;
   const q = $('#pp-q', host), sugEl = $('#pp-sug', host), hint = $('#pp-hint', host), nameF = $('#pp-namef', host), nameI = $('#pp-name', host), lbl = $('#pp-lbl', host);
-  let sel = null, marker = null, sug = [], token = 0, addr = '', dead = false, icon = '';
+  const searchF = $('#pp-search', host), lockNote = $('#pp-locked', host);
+  let sel = null, marker = null, sug = [], token = 0, addr = '', dead = false, icon = '', locked = false;
   const setKind = k => {
     kind = KINDS[k] ? k : 'chill';
     lbl.textContent = label || KINDS[kind].q;
@@ -1305,7 +1326,7 @@ function placePicker(host, { label, start, kind = 'chill', onKind, autoHere } = 
   };
   setKind(kind);
   const sv = startView(), b = spotBounds();
-  const map = L.map($('#pp-map', host), { zoomControl: false });
+  const map = L.map($('#pp-map', host), { zoomControl: false, doubleClickZoom: false });
   const here = meMark ? [meMark.getLatLng().lat, meMark.getLatLng().lng] : lastPos();
   if (start) map.setView([start.la, start.lo], 16); else if (here) map.setView(here, 15); else if (sv) map.setView([sv[0], sv[1]], sv[2]); else if (b) map.fitBounds(b.pad(.3), { maxZoom: 14 }); else map.setView([51.16, 10.45], 5);
   const untile = tiles(map);
@@ -1319,8 +1340,8 @@ function placePicker(host, { label, start, kind = 'chill', onKind, autoHere } = 
   baseHint();
   function mark(la, lo, drag) {
     if (marker) map.removeLayer(marker);
-    marker = L.marker([la, lo], { icon: dotIcon(), draggable: drag, keyboard: false, zIndexOffset: 1000 }).addTo(map);
-    if (drag) marker.on('dragend', () => { const p = marker.getLatLng(); sel.la = p.lat; sel.lo = p.lng; nearCheck(); });
+    marker = L.marker([la, lo], { icon: dotIcon(), draggable: drag && !locked, keyboard: false, zIndexOffset: 1000 }).addTo(map);
+    if (drag && !locked) marker.on('dragend', () => { const p = marker.getLatLng(); sel.la = p.lat; sel.lo = p.lng; nearCheck(); });
   }
   function useKind(k) { if (k && k !== kind) { setKind(k); onKind?.(kind); } }
   function pickSpot(sid) {
@@ -1348,7 +1369,7 @@ function placePicker(host, { label, start, kind = 'chill', onKind, autoHere } = 
     if (my !== token || !r || !sel || sel.spotId) return;
     addr = r.a; if (!nameI.value.trim() && r.n) nameI.value = r.n;
   }
-  map.on('click', e => tapNew(e.latlng.lat, e.latlng.lng));
+  map.on('click', e => { if (!locked) tapNew(e.latlng.lat, e.latlng.lng); });
   host.addEventListener('click', e => {
     if (e.target.closest('#pp-new')) { sel = null; if (marker) map.removeLayer(marker); marker = null; baseHint(); q.focus(); }
     const use = e.target.closest('#pp-use'); if (use) pickSpot(use.dataset.id);
@@ -1372,14 +1393,36 @@ function placePicker(host, { label, start, kind = 'chill', onKind, autoHere } = 
     }, 380);
   });
   q.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (sug.length) $('[data-sug="0"]', sugEl)?.click(); } });
+  // Treffen-Reiter: der Ort lässt sich nicht wählen, er steht auf dem aktuellen Standort. Andere Arten: frei suchen und setzen.
+  async function lockHere() {
+    if (!navigator.geolocation) { lockNote.textContent = 'Dein Browser gibt keinen Standort her. Wechsle die Art, um einen Ort zu wählen.'; return; }
+    lockNote.textContent = '\uD83D\uDCCD Standort wird gesetzt \u2026';
+    locate((la, lo) => {
+      if (dead || !locked) return;
+      const my = ++token; sel = { la, lo }; addr = ''; mark(la, lo, false); map.setView([la, lo], Math.max(map.getZoom(), 16));
+      geoReverse(la, lo).then(r => {
+        if (my !== token || dead || !locked) return;
+        if (r) { addr = r.a || ''; nameI.value = r.n || nameI.value; }
+        lockNote.textContent = '\uD83D\uDCCD Dein aktueller Standort' + (nameI.value ? ': ' + nameI.value : '') + '. Beim Treffen wird der Ort automatisch gesetzt.';
+      });
+    });
+  }
+  function applyLock() {
+    locked = !!lockChill && kind === 'chill' && !PREVIEW && !start;
+    searchF.hidden = locked; lockNote.hidden = !locked;
+    if (locked) { sugEl.hidden = true; nameF.hidden = true; setHint(''); lockHere(); }
+    else if (sel && !sel.spotId) { mark(sel.la, sel.lo, true); nameF.hidden = false; nearCheck(); }
+    else baseHint();
+  }
   if (start) { if (start.n) { pickNew(start.la, start.lo, String(start.n).slice(0, 60), start.a || '', true); icon = start.i || ''; } else tapNew(start.la, start.lo); }
-  else if (autoHere && !PREVIEW && kind === 'chill' && navigator.geolocation) locate((la, lo) => { if (!sel && !dead) tapNew(la, lo); });          // neuer Treffen-Beitrag: direkt den Standort nehmen
+  else applyLock();
   return {
-    setKind: k => { icon = ''; setKind(k); },          // Art von Hand geändert: Symbol der Art gilt
+    setKind: k => { icon = ''; setKind(k); applyLock(); },          // Art von Hand geändert: Symbol der Art gilt, Treffen sperrt den Ort
     value() {
-      if (!sel) return { err: 'Wo war das? Such den Ort oder setz einen Punkt auf die Karte.' };
+      if (!sel) return { err: locked ? 'Standort wird noch gesucht, einen Moment.' : 'Wo war das? Such den Ort oder setz einen Punkt auf die Karte.' };
       if (sel.spotId) return { spotId: sel.spotId };
-      const n = nameI.value.trim(); if (!n) { nameI.focus(); return { err: 'Gib dem Ort noch einen Namen.' }; }
+      let n = nameI.value.trim(); if (!n && locked) n = 'Aktueller Standort';
+      if (!n) { nameI.focus(); return { err: 'Gib dem Ort noch einen Namen.' }; }
       return { spot: { n: n.slice(0, 60), la: +sel.la.toFixed(6), lo: +sel.lo.toFixed(6), ...(addr ? { a: addr.slice(0, 120) } : {}), ...(kind !== 'chill' ? { k: kind } : {}), ...(ICON_OK.includes(icon) && icon !== KINDS[kind].ic ? { i: icon } : {}) } };
     },
     destroy() { dead = true; token++; untile(); setTimeout(() => { try { map.remove(); } catch { } }, 400); }
@@ -1437,7 +1480,7 @@ function openLogForm(o = {}) {
     const wf = $('#lf-withf', form); if (wf) wf.hidden = k === 'markt';          // nur beim Supermarkt fällt „Wer war dabei“ weg
     $('#lf-rev', form).placeholder = KINDS[k].rev;
   };
-  const pp = fixed ? null : placePicker($('#lf-pp', form), { start: o.start, kind, onKind: applyKind, autoHere: !edit && !o.start });
+  const pp = fixed ? null : placePicker($('#lf-pp', form), { start: o.start, kind, onKind: applyKind, lockChill: !edit && !o.start });
   applyKind(kind);
   const si = starInput($('#lf-stars', form), edit ? stOf(edit) : 0);
   sh.onClose = () => { pp?.destroy(); if (/^(sel|s:)/.test(player.key)) musicStop(); };
@@ -1956,7 +1999,7 @@ function renderMap() {
   const el = $('#v-map');
   if (!M) {
     el.innerHTML = `<div id="map"></div><div class="seg" role="group" aria-label="Ansicht"><button data-act="mapmode" data-m="map">Karte</button><button data-act="mapmode" data-m="rank">Rangliste</button></div><button class="icon-btn solid locate" data-act="locate" aria-label="Zu meinem Standort">${ic('loc')}</button><button class="icon-btn solid poibtn" data-act="poi" aria-label="Orte aus OpenStreetMap ein- oder ausblenden">${ic('layers')}</button><p class="poihint" hidden></p><div class="rank" hidden></div>`;
-    M = L.map($('#map', el), { zoomControl: false });
+    M = L.map($('#map', el), { zoomControl: false, doubleClickZoom: false });
     const lp = lastPos(), sv = startView();
     if (lp) { M.setView(lp, 15); Mfit = true; } else if (sv) { M.setView([sv[0], sv[1]], sv[2]); Mfit = true; } else M.setView([51.16, 10.45], 6);
     tiles(M); poiSig = ''; Mpoi = L.layerGroup().addTo(M); Mlayer = L.layerGroup().addTo(M); poiBox = null; poiList = []; M.on('moveend', poiLoadSoon);
